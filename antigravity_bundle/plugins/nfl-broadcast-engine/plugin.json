@@ -1,0 +1,15 @@
+{
+  "name": "nfl-broadcast-engine",
+  "displayName": "NFL AI Broadcast Studio",
+  "version": "7.8.0",
+  "description": "V7.8 NFL Broadcast & Prime Vision Cinema Studio uniting 16-Tool Python CV/Audio + V8 Storyline Intelligence, Pure-Gemini vi-VN TTS & 3-Layer Zero-Pumping Spectral Audio, Headless Blender 4.2 OPTIX 3D Freeze Parallax + 4K RGBA HUD, Remotion 4.x + CapCut Draft Gate, NVENC/OTIO/Resolve MCP, and 12-Gate YPP Shield.",
+  "logo": "assets/logo.svg",
+  "author": {
+    "name": "NFL AI Broadcast Engineering"
+  },
+  "suggestedPrompts": [
+    "Run produce_episode_v62.py (run_workflow) or /swarm with colab-mcp GPU offload (--v6-pack) to produce a 13-Chapter NFL documentary and pause at the CapCut Pro 4-Pane Draft Gate (output/remotion_draft_preview.html)",
+    "Calibrate V6.2 Pro-Edits across SAM2+PnLCalib under-boot foot-halos, Practical-RIFE 0.55x optical-flow slow-mo, beat_this+WhisperX J/L-cuts & Golden Breaths, and the decluttered 74-sequence DocumentaryDraftTimeline.tsx in Remotion Studio",
+    "Execute an approved RTX 3050 NVENC master render (--approved-master), export unbaked 6-track .otio + V1/V2 FCPXML with 33x33x33 .cube LUT via DaVinci Resolve MCP, and pass all 12/12 YPP Green-Dollar monetization gates"
+  ]
+}

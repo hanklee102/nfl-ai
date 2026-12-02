@@ -1,0 +1,273 @@
+{
+  "schema_version": "8.0.0",
+  "generated_at_utc": "2026-11-21T12:37:28.476902+00:00",
+  "project_root": "D:\\NFL AI",
+  "vendor_pkgs_dir": "D:\\NFL AI\\vendor_pkgs",
+  "tools_vendor_dir": "D:\\NFL AI\\tools\\vendor",
+  "arsenal_count": 11,
+  "cuda_available": true,
+  "cuda_device_name": "NVIDIA GeForce RTX 3050",
+  "containment_audit": {
+    "c_drive_clean": true,
+    "c_drive_bytes_written": 0,
+    "temp_redirected_to": "D:\\NFL AI\\cache\\temp",
+    "pip_cache_redirected_to": "D:\\NFL AI\\cache\\pip",
+    "hf_cache_redirected_to": "D:\\NFL AI\\cache\\hf",
+    "crawl4ai_cache_redirected_to": "D:\\NFL AI\\cache\\crawl4ai",
+    "storm_cache_redirected_to": "D:\\NFL AI\\cache\\storm_dossier\\litellm_cache",
+    "dspy_cache_redirected_to": "D:\\NFL AI\\cache\\dspy",
+    "graphiti_cache_redirected_to": "D:\\NFL AI\\cache\\graphiti",
+    "metagpt_cache_redirected_to": "D:\\NFL AI\\cache\\metagpt\\workspace",
+    "nflverse_cache_redirected_to": "D:\\NFL AI\\cache\\nflverse",
+    "leaked_temp_items": [],
+    "leaked_home_dot_dirs": [],
+    "leaked_site_packages": [],
+    "duplicated_heavy_or_core_packages_in_vendor": []
+  },
+  "protected_base_packages": {
+    "torch": "2.14.0+cu130",
+    "torchvision": "0.29.0+cu130",
+    "torchaudio": "2.11.0",
+    "numpy": "2.5.1",
+    "scipy": "1.18.1",
+    "cv2": "5.0.0.93",
+    "PIL": "12.3.0",
+    "pydantic": "2.13.5",
+    "pydantic_core": "2.46.5",
+    "pydantic_settings": "2.15.0",
+    "google.genai": "3.4.0",
+    "httpx": "0.28.1",
+    "anyio": "4.15.1",
+    "networkx": "3.6.1",
+    "tenacity": "9.1.4",
+    "typer": "0.27.2",
+    "rich": "15.0.0"
+  },
+  "packages": [
+    {
+      "name": "crawl4ai",
+      "pillar": "Pillar 1 — Deep Documentary Research & Quote Mining",
+      "import_name": "crawl4ai",
+      "install_kind": "pip_target",
+      "version": "0.9.5",
+      "github_url": "https://github.com/unclecode/crawl4ai",
+      "stars": 87341,
+      "star_tier": "87k+★ (Flagship LLM-Ready Web & Transcript Markdown Crawler)",
+      "license": "Apache-2.0",
+      "disk_path": "D:\\NFL AI\\vendor_pkgs\\crawl4ai\\__init__.py",
+      "repo_path": "D:\\NFL AI\\vendor_pkgs\\crawl4ai",
+      "capabilities": [
+        "AsyncWebCrawler & DefaultMarkdownGenerator primary-source harvesting",
+        "BM25ContentFilter & PruningContentFilter citation-anchored extraction",
+        "Pinned to D:\\NFL AI\\cache\\crawl4ai with Chrome system executable"
+      ],
+      "smoke_check": "DefaultMarkdownGenerator HTML->Markdown verified",
+      "verified_on_d_drive": true,
+      "status": "PASS"
+    },
+    {
+      "name": "knowledge-storm",
+      "pillar": "Pillar 1 — Deep Documentary Research & Quote Mining",
+      "import_name": "knowledge_storm",
+      "install_kind": "pip_target",
+      "version": "1.1.0",
+      "github_url": "https://github.com/stanford-oval/storm",
+      "stars": 31877,
+      "star_tier": "31.8k+★ (Stanford OVAL Multi-Perspective Pre-Writing Research)",
+      "license": "MIT",
+      "disk_path": "D:\\NFL AI\\vendor_pkgs\\knowledge_storm\\__init__.py",
+      "repo_path": "D:\\NFL AI\\vendor_pkgs\\knowledge_storm",
+      "capabilities": [
+        "STORMWikiRunner & CoStormRunner multi-perspective expert interview synthesis",
+        "Inline citation-grounded dossier compilation per documentary Act",
+        "DSPy 3.x bridged with D:\\NFL AI\\cache\\storm_dossier local disk cache"
+      ],
+      "smoke_check": "STORMWikiRunnerArguments + Information citation schema verified",
+      "verified_on_d_drive": true,
+      "status": "PASS"
+    },
+    {
+      "name": "gpt-researcher",
+      "pillar": "Pillar 1 — Deep Documentary Research & Quote Mining",
+      "import_name": "gpt_researcher",
+      "install_kind": "pip_target",
+      "version": "0.17.0",
+      "github_url": "https://github.com/assafelovic/gpt-researcher",
+      "stars": 30680,
+      "star_tier": "30.6k+★ (Autonomous Multi-Agent Deep Research & Fact Verification)",
+      "license": "Apache-2.0",
+      "disk_path": "D:\\NFL AI\\vendor_pkgs\\gpt_researcher\\__init__.py",
+      "repo_path": "D:\\NFL AI\\vendor_pkgs\\gpt_researcher",
+      "capabilities": [
+        "GPTResearcher autonomous primary-source quote & roster fact cross-verification",
+        "Hybrid local document + web evidence curation with Tone/ReportSource schemas"
+      ],
+      "smoke_check": "GPTResearcher + ReportType/ReportSource/Tone verified",
+      "verified_on_d_drive": true,
+      "status": "PASS"
+    },
+    {
+      "name": "MetaGPT",
+      "pillar": "Pillar 2 — Multi-Agent Writers' Room & Prompt Optimization",
+      "import_name": "metagpt.schema",
+      "install_kind": "git_repo",
+      "version": "git-11cdf46",
+      "github_url": "https://github.com/FoundationAgents/MetaGPT",
+      "stars": 71278,
+      "star_tier": "71.2k+★ (SOP-Driven Multi-Role Software & Writers' Room Handoffs)",
+      "license": "MIT",
+      "disk_path": "D:\\NFL AI\\tools\\vendor\\MetaGPT\\metagpt\\schema.py",
+      "repo_path": "D:\\NFL AI\\tools\\vendor\\MetaGPT",
+      "capabilities": [
+        "Standardized Operating Procedures (Role -> Action -> Message/Plan/Task schemas)",
+        "Vendored in D:\\NFL AI\\tools\\vendor\\MetaGPT preserving Pydantic 2.13+ & NumPy 2.5+",
+        "Pure-Gemini OpenAI-compatible default config with D:\\NFL AI\\cache\\metagpt logs"
+      ],
+      "smoke_check": "MetaGPT Role/Action/Message/Plan SOP schemas verified",
+      "verified_on_d_drive": true,
+      "status": "PASS"
+    },
+    {
+      "name": "langgraph",
+      "pillar": "Pillar 2 — Multi-Agent Writers' Room & Prompt Optimization",
+      "import_name": "langgraph",
+      "install_kind": "pip_target",
+      "version": "1.2.22",
+      "github_url": "https://github.com/langchain-ai/langgraph",
+      "stars": 44951,
+      "star_tier": "44.9k+★ (Stateful Cyclic Multi-Agent Graph & Checkpointed Critique Loops)",
+      "license": "MIT",
+      "disk_path": "D:\\NFL AI\\vendor_pkgs\\langgraph",
+      "repo_path": "D:\\NFL AI\\vendor_pkgs\\langgraph",
+      "capabilities": [
+        "StateGraph cyclic Showrunner -> Charon_XO -> Puck -> Glossary_PBP_Critic loops",
+        "Deterministic conditional edges rejecting soccer calques & scorebug phase-lag"
+      ],
+      "smoke_check": "StateGraph compiled & executed writer->critic loop",
+      "verified_on_d_drive": true,
+      "status": "PASS"
+    },
+    {
+      "name": "dspy",
+      "pillar": "Pillar 2 — Multi-Agent Writers' Room & Prompt Optimization",
+      "import_name": "dspy",
+      "install_kind": "pip_target",
+      "version": "3.5.0",
+      "github_url": "https://github.com/stanfordnlp/dspy",
+      "stars": 39048,
+      "star_tier": "39k+★ (Stanford NLP Programmatic Prompt & Metric Compiler)",
+      "license": "MIT",
+      "disk_path": "D:\\NFL AI\\vendor_pkgs\\dspy\\__init__.py",
+      "repo_path": "D:\\NFL AI\\vendor_pkgs\\dspy",
+      "capabilities": [
+        "dspy.Signature, Predict, ChainOfThought & MIPROv2/BootstrapFewShot optimization",
+        "Vietnamese NFL Films syllable cadence & zero-cliché metric compilation"
+      ],
+      "smoke_check": "dspy.Signature + Predict + Example verified",
+      "verified_on_d_drive": true,
+      "status": "PASS"
+    },
+    {
+      "name": "pydantic-ai",
+      "pillar": "Pillar 3 — NFL Glossary & PBP Schema Guard",
+      "import_name": "pydantic_ai",
+      "install_kind": "pip_target",
+      "version": "2.68.0",
+      "github_url": "https://github.com/pydantic/pydantic-ai",
+      "stars": 21205,
+      "star_tier": "21.2k+★ (Type-Safe Agent & @output_validator Retry Gatekeeper)",
+      "license": "MIT",
+      "disk_path": "D:\\NFL AI\\vendor_pkgs\\pydantic_ai\\__init__.py",
+      "repo_path": "D:\\NFL AI\\vendor_pkgs\\pydantic_ai",
+      "capabilities": [
+        "Agent & @output_validator deterministic retry hooks with native Gemini support",
+        "Zero-tolerance Vietnamese soccer-calque & anti-spoiler tier schema enforcement"
+      ],
+      "smoke_check": "pydantic_ai.Agent(TestModel) sync structured run verified",
+      "verified_on_d_drive": true,
+      "status": "PASS"
+    },
+    {
+      "name": "instructor",
+      "pillar": "Pillar 3 — NFL Glossary & PBP Schema Guard",
+      "import_name": "instructor",
+      "install_kind": "pip_target",
+      "version": "1.17.0",
+      "github_url": "https://github.com/567-labs/instructor",
+      "stars": 14112,
+      "star_tier": "14.1k+★ (Structured Pydantic LLM Extraction + Tenacity Self-Correction)",
+      "license": "MIT",
+      "disk_path": "D:\\NFL AI\\vendor_pkgs\\instructor\\__init__.py",
+      "repo_path": "D:\\NFL AI\\vendor_pkgs\\instructor",
+      "capabilities": [
+        "instructor.from_genai native google-genai structured Pydantic extraction",
+        "Automatic @field_validator Tenacity self-correction retries for SceneCue & quotes"
+      ],
+      "smoke_check": "instructor.from_genai + openai_schema + field_validator verified",
+      "verified_on_d_drive": true,
+      "status": "PASS"
+    },
+    {
+      "name": "lightrag",
+      "pillar": "Pillar 4 — Causal & Temporal Story Graphs + NFL PBP",
+      "import_name": "lightrag",
+      "install_kind": "pip_target",
+      "version": "1.5.7",
+      "github_url": "https://github.com/HKUDS/LightRAG",
+      "stars": 40691,
+      "star_tier": "40.6k+★ (EMNLP Dual-Level Entity & Thematic Local GraphRAG)",
+      "license": "MIT",
+      "disk_path": "D:\\NFL AI\\vendor_pkgs\\lightrag\\__init__.py",
+      "repo_path": "D:\\NFL AI\\vendor_pkgs\\lightrag",
+      "capabilities": [
+        "LightRAG & QueryParam(mode='hybrid') dual-level micro-fact + macro-theme retrieval",
+        "Zero-Docker NetworkX + NanoVectorDB local storage on D:\\NFL AI\\cache\\lightrag_sb51"
+      ],
+      "smoke_check": "LightRAG + QueryParam(mode='hybrid') verified",
+      "verified_on_d_drive": true,
+      "status": "PASS"
+    },
+    {
+      "name": "graphiti-core",
+      "pillar": "Pillar 4 — Causal & Temporal Story Graphs + NFL PBP",
+      "import_name": "graphiti_core",
+      "install_kind": "pip_target",
+      "version": "0.31.2",
+      "github_url": "https://github.com/getzep/graphiti",
+      "stars": 32803,
+      "star_tier": "32.8k+★ (Bi-Temporal Agent Knowledge Graph valid_at / invalid_at)",
+      "license": "Apache-2.0",
+      "disk_path": "D:\\NFL AI\\vendor_pkgs\\graphiti_core\\__init__.py",
+      "repo_path": "D:\\NFL AI\\vendor_pkgs\\graphiti_core",
+      "capabilities": [
+        "Bi-temporal EntityNode, EpisodicNode & EntityEdge causal seed->payoff tracking",
+        "Game-clock anti-spoiler gating (valid_at <= current_cue_clock) with 0 telemetry"
+      ],
+      "smoke_check": "Graphiti + bi-temporal EntityNode/EntityEdge (valid_at) verified",
+      "verified_on_d_drive": true,
+      "status": "PASS"
+    },
+    {
+      "name": "nflreadpy",
+      "pillar": "Pillar 4 — Causal & Temporal Story Graphs + NFL PBP",
+      "import_name": "nflreadpy",
+      "install_kind": "pip_target",
+      "version": "0.1.5",
+      "github_url": "https://github.com/nflverse/nflreadpy",
+      "stars": 260,
+      "star_tier": "Official nflverse Python Play-by-Play, EPA & WPA Ground Truth",
+      "license": "MIT",
+      "disk_path": "D:\\NFL AI\\vendor_pkgs\\nflreadpy\\__init__.py",
+      "repo_path": "D:\\NFL AI\\vendor_pkgs\\nflreadpy",
+      "capabilities": [
+        "193-play Super Bowl LI PBP EPA, WPA, CP/CPOE, snap fatigue & injury ground truth",
+        "Polars zero-copy telemetry pinned to D:\\NFL AI\\cache\\nflverse"
+      ],
+      "smoke_check": "nflreadpy + polars + D:\\ cache verified",
+      "verified_on_d_drive": true,
+      "status": "PASS"
+    }
+  ],
+  "all_verified": true,
+  "errors": []
+}

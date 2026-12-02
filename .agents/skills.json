@@ -1,0 +1,22 @@
+{
+  "entries": [
+    {
+      "path": "~/.gemini/config/plugins/nfl-broadcast-engine/skills"
+    },
+    {
+      "path": "~/.gemini/config/plugins/gemini-api/skills"
+    },
+    {
+      "path": "~/.gemini/config/plugins/chrome-devtools-plugin/skills"
+    },
+    {
+      "path": "~/.gemini/config/plugins/pham-nhan-tu-tien/skills"
+    },
+    {
+      "path": "~/.gemini/config/plugins/google-antigravity-sdk/skills"
+    },
+    {
+      "path": "~/.gemini/config/skills"
+    }
+  ]
+}

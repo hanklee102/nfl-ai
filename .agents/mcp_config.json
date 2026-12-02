@@ -1,0 +1,32 @@
+{
+  "mcpServers": {
+    "nfl-blender-mcp": {
+      "command": "C:\\Users\\Admin\\AppData\\Local\\Programs\\Python\\Python312\\python.exe",
+      "args": [
+        "D:\\NFL AI\\tools\\mcp\\nfl_blender_mcp_server.py"
+      ],
+      "env": {
+        "PYTHONIOENCODING": "utf-8",
+        "PYTHONDONTWRITEBYTECODE": "1",
+        "PYTHONPYCACHEPREFIX": "D:\\NFL AI\\cache\\blender_mcp\\env\\pycache",
+        "PYTHONPATH": "D:\\NFL AI\\vendor_pkgs;D:\\NFL AI",
+        "TEMP": "D:\\NFL AI\\cache\\blender_mcp\\env\\tmp",
+        "TMP": "D:\\NFL AI\\cache\\blender_mcp\\env\\tmp",
+        "TMPDIR": "D:\\NFL AI\\cache\\blender_mcp\\env\\tmp",
+        "TORCH_HOME": "D:\\NFL AI\\cache\\torch",
+        "HF_HOME": "D:\\NFL AI\\cache\\hf",
+        "SAM2_BUILD_CUDA": "0",
+        "BLENDER_EXE": "D:\\NFL AI\\tools\\blender\\blender-4.2.8-windows-x64\\blender.exe",
+        "BLENDER_USER_RESOURCES": "D:\\NFL AI\\cache\\blender_mcp\\env",
+        "BLENDER_USER_CONFIG": "D:\\NFL AI\\cache\\blender_mcp\\env\\config",
+        "BLENDER_USER_SCRIPTS": "D:\\NFL AI\\cache\\blender_mcp\\env\\scripts",
+        "BLENDER_USER_DATAFILES": "D:\\NFL AI\\cache\\blender_mcp\\env\\datafiles",
+        "CUDA_CACHE_PATH": "D:\\NFL AI\\cache\\blender_mcp\\env\\optix",
+        "OPTIX_CACHE_PATH": "D:\\NFL AI\\cache\\blender_mcp\\env\\optix",
+        "NFL_BLENDER_MCP_CACHE": "D:\\NFL AI\\cache\\blender_mcp",
+        "NFL_BLENDER_PORT": "9876",
+        "NFL_GPU_LOCK_PATH": "D:\\NFL AI\\cache\\v85_cinema\\.gpu_heavy.lock"
+      }
+    }
+  }
+}

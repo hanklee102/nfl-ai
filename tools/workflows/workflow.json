@@ -1,0 +1,47 @@
+{
+  "name": "produce-episode-v62",
+  "version": "6.2.0",
+  "description": "Deterministic V6.2 13-Chapter NFL Broadcast Documentary Episode Factory with SOTA 16-Tool Indexing, Disjoint Domain Fan-Out, and CapCut Desktop Pro 4-Pane Draft Gate.",
+  "entry": "produce_episode_v62.py",
+  "args": {
+    "$schema": "https://json-schema.org/draft/2020-12/schema",
+    "type": "object",
+    "additionalProperties": false,
+    "required": [
+      "episode_slug",
+      "nflverse_game_id"
+    ],
+    "properties": {
+      "episode_slug": {
+        "type": "string",
+        "minLength": 1,
+        "pattern": "^[a-z0-9_\\-]+$",
+        "default": "super_bowl_li",
+        "description": "Snake-case episode slug identifier (e.g. 'super_bowl_li')."
+      },
+      "nflverse_game_id": {
+        "type": "string",
+        "minLength": 5,
+        "default": "2016_21_NE_ATL",
+        "description": "Official nflverse game_id for nflreadpy play-by-play EPA/WPA ground truth (e.g. '2016_21_NE_ATL')."
+      },
+      "chapters": {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": 20,
+        "default": 13,
+        "description": "Number of documentary chapters to shard concurrently in Stage 1 (default: 13)."
+      },
+      "use_colab_offload": {
+        "type": "boolean",
+        "default": false,
+        "description": "When true, dispatches heavy 3-hour broadcast GPU stages via colab_offload_pack.py --v6-pack / colab-mcp into D:\\NFL AI\\cache\\ before Stage 2 indexing."
+      },
+      "approved_master_render": {
+        "type": "boolean",
+        "default": false,
+        "description": "Hard CapCut Draft Gate lock. Must remain false until human inspects output/remotion_draft_preview.html and explicitly approves Stage 4 1-hour NVENC master render."
+      }
+    }
+  }
+}

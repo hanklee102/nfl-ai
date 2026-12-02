@@ -1,0 +1,37 @@
+{
+  "nfl-pre-invocation-guard": {
+    "enabled": true,
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "python -B -X utf8 scripts/pre_invocation_guard.py",
+        "timeout": 5
+      }
+    ]
+  },
+  "nfl-pre-tool-render-guard": {
+    "enabled": true,
+    "PreToolUse": [
+      {
+        "matcher": "run_command|call_mcp_tool",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -B -X utf8 scripts/pre_tool_render_guard.py",
+            "timeout": 5
+          }
+        ]
+      }
+    ]
+  },
+  "nfl-stop-cache-guard": {
+    "enabled": true,
+    "Stop": [
+      {
+        "type": "command",
+        "command": "python -B -X utf8 scripts/stop_cache_guard.py",
+        "timeout": 10
+      }
+    ]
+  }
+}

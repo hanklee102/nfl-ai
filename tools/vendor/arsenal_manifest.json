@@ -1,0 +1,347 @@
+{
+  "schema_version": "2.0.0",
+  "generated_at_utc": "2026-11-14T16:03:52.359005+00:00",
+  "project_root": "D:\\NFL AI",
+  "vendor_pkgs_dir": "D:\\NFL AI\\vendor_pkgs",
+  "tools_vendor_dir": "D:\\NFL AI\\tools\\vendor",
+  "arsenal_count": 16,
+  "cuda_available": true,
+  "cuda_device_name": "NVIDIA GeForce RTX 3050",
+  "containment_audit": {
+    "c_drive_clean": true,
+    "c_drive_bytes_written": 0,
+    "temp_redirected_to": "D:\\NFL AI\\cache\\temp",
+    "pip_cache_redirected_to": "D:\\NFL AI\\cache\\pip",
+    "hf_cache_redirected_to": "D:\\NFL AI\\cache\\hf",
+    "torch_cache_redirected_to": "D:\\NFL AI\\cache\\torch",
+    "nflverse_cache_redirected_to": "D:\\NFL AI\\cache\\nflverse",
+    "mpl_cache_redirected_to": "D:\\NFL AI\\cache\\matplotlib",
+    "leaked_temp_items": [],
+    "leaked_site_packages": [],
+    "duplicated_heavy_packages_in_vendor": [],
+    "home_matplotlib_exists_on_c": false
+  },
+  "reused_base_python_packages": {
+    "numpy": "2.5.1",
+    "scipy": "1.18.1",
+    "cv2": "5.0.0.93",
+    "PIL": "12.3.0",
+    "torch": "2.14.0+cu130",
+    "torchvision": "0.29.0+cu130",
+    "torchaudio": "2.11.0",
+    "einops": "0.8.2",
+    "soxr": "1.1.0",
+    "faster_whisper": "1.2.1",
+    "ctranslate2": "4.8.2",
+    "onnxruntime": "1.30.0",
+    "librosa": "1.0.0",
+    "soundfile": "0.14.0",
+    "av": "18.1.0",
+    "pandas": "3.0.5",
+    "huggingface_hub": "1.33.0",
+    "safetensors": "0.8.0",
+    "tokenizers": "0.23.2",
+    "yaml": "6.0.3",
+    "requests": "2.34.2",
+    "tqdm": "4.70.1",
+    "click": "8.4.2",
+    "platformdirs": "4.12.2",
+    "packaging": "26.2"
+  },
+  "packages": [
+    {
+      "name": "supervision",
+      "import_name": "supervision",
+      "install_kind": "pip_target",
+      "version": "0.31.7",
+      "github_url": "https://github.com/roboflow/supervision",
+      "stars": 51606,
+      "star_tier": "50k+★ (Flagship CV & Sports Broadcast Annotations)",
+      "license": "MIT",
+      "disk_path": "D:\\NFL AI\\vendor_pkgs\\supervision\\__init__.py",
+      "repo_path": "D:\\NFL AI\\vendor_pkgs\\supervision",
+      "capabilities": [
+        "EllipseAnnotator broadcast player turf rings",
+        "TriangleAnnotator active ball-carrier pointers",
+        "TraceAnnotator historical route/motion trails",
+        "Detections & ColorPalette composable frame overlays"
+      ],
+      "verified_on_d_drive": true,
+      "status": "PASS"
+    },
+    {
+      "name": "sports",
+      "import_name": "sports",
+      "install_kind": "git_and_pip_target",
+      "version": "0.1.0",
+      "github_url": "https://github.com/roboflow/sports",
+      "stars": 5492,
+      "star_tier": "5k+★ (Sports Field Homography, Radar & Voronoi)",
+      "license": "MIT",
+      "disk_path": "D:\\NFL AI\\vendor_pkgs\\sports\\__init__.py",
+      "repo_path": "D:\\NFL AI\\tools\\vendor\\roboflow_sports",
+      "capabilities": [
+        "ViewTransformer 4-point broadcast-to-2D field homography",
+        "2D All-22 tactical radar point & path projection",
+        "Voronoi team space-control synthesis (draw_pitch_voronoi_diagram)"
+      ],
+      "verified_on_d_drive": true,
+      "status": "PASS"
+    },
+    {
+      "name": "scenedetect",
+      "import_name": "scenedetect",
+      "install_kind": "pip_target",
+      "version": "0.7.3",
+      "github_url": "https://github.com/Breakthrough/PySceneDetect",
+      "stars": 5444,
+      "star_tier": "5k+★ (Frame-Accurate Shot & Replay-Wipe Detection)",
+      "license": "BSD-3-Clause",
+      "disk_path": "D:\\NFL AI\\vendor_pkgs\\scenedetect\\__init__.py",
+      "repo_path": "D:\\NFL AI\\vendor_pkgs\\scenedetect",
+      "capabilities": [
+        "ContentDetector HSV frame-cut detection",
+        "AdaptiveDetector rolling-window camera-motion & flash filtering",
+        "Clean single-shot <= 5.5s Fair-Use subclip boundary selection"
+      ],
+      "verified_on_d_drive": true,
+      "status": "PASS"
+    },
+    {
+      "name": "auto-editor",
+      "import_name": "auto_editor",
+      "install_kind": "pip_target",
+      "version": "29.3.1",
+      "github_url": "https://github.com/WyattBlue/auto-editor",
+      "stars": 5870,
+      "star_tier": "5.8k+★ (Automated Dead-Time & Huddle Trimming)",
+      "license": "Unlicense",
+      "disk_path": "D:\\NFL AI\\vendor_pkgs\\auto_editor\\__init__.py",
+      "repo_path": "D:\\NFL AI\\vendor_pkgs\\auto_editor",
+      "capabilities": [
+        "Motion + audio RMS activity thresholding for dead-huddle removal",
+        "Automated sports action pacing & highlight window ranking"
+      ],
+      "verified_on_d_drive": true,
+      "status": "PASS"
+    },
+    {
+      "name": "ffmpeg-python",
+      "import_name": "ffmpeg",
+      "install_kind": "pip_target",
+      "version": "0.2.0",
+      "github_url": "https://github.com/kkroening/ffmpeg-python",
+      "stars": 11017,
+      "star_tier": "11k+★ (Programmatic FFmpeg Filtergraph Synthesis)",
+      "license": "Apache-2.0",
+      "disk_path": "D:\\NFL AI\\vendor_pkgs\\ffmpeg\\__init__.py",
+      "repo_path": "D:\\NFL AI\\vendor_pkgs\\ffmpeg",
+      "capabilities": [
+        "DAG-based FFmpeg audio/video filtergraph construction",
+        "Video-only (-an) safe-crop & trim pipeline generation"
+      ],
+      "verified_on_d_drive": true,
+      "status": "PASS"
+    },
+    {
+      "name": "pyloudnorm",
+      "import_name": "pyloudnorm",
+      "install_kind": "pip_target",
+      "version": "0.2.0",
+      "github_url": "https://github.com/csteinmetz1/pyloudnorm",
+      "stars": 792,
+      "star_tier": "750+★ (ITU-R BS.1770-4 Broadcast Loudness Reference)",
+      "license": "MIT",
+      "disk_path": "D:\\NFL AI\\vendor_pkgs\\pyloudnorm\\__init__.py",
+      "repo_path": "D:\\NFL AI\\vendor_pkgs\\pyloudnorm",
+      "capabilities": [
+        "ITU-R BS.1770-4 K-weighted integrated loudness (LUFS) metering",
+        "Pure NumPy/SciPy per-cue & master vocal uniformity verification"
+      ],
+      "verified_on_d_drive": true,
+      "status": "PASS"
+    },
+    {
+      "name": "nflreadpy",
+      "import_name": "nflreadpy",
+      "install_kind": "pip_target",
+      "version": "0.1.5",
+      "github_url": "https://github.com/nflverse/nflreadpy",
+      "stars": 260,
+      "star_tier": "Official nflverse Python Play-by-Play, EPA & WPA Telemetry",
+      "license": "MIT",
+      "disk_path": "D:\\NFL AI\\vendor_pkgs\\nflreadpy\\__init__.py",
+      "repo_path": "D:\\NFL AI\\vendor_pkgs\\nflreadpy",
+      "capabilities": [
+        "nflverse Super Bowl play-by-play EPA & Win Probability (WPA) lookup",
+        "Polars native zero-copy parquet telemetry & snap rosters"
+      ],
+      "verified_on_d_drive": true,
+      "status": "PASS"
+    },
+    {
+      "name": "opentimelineio",
+      "import_name": "opentimelineio",
+      "install_kind": "pip_target",
+      "version": "0.18.1",
+      "github_url": "https://github.com/AcademySoftwareFoundation/OpenTimelineIO",
+      "stars": 2400,
+      "star_tier": "2.4k+★ (ASWF / Pixar Industry-Standard NLE Interchange)",
+      "license": "Apache-2.0",
+      "disk_path": "D:\\NFL AI\\vendor_pkgs\\opentimelineio\\__init__.py",
+      "repo_path": "D:\\NFL AI\\vendor_pkgs\\opentimelineio",
+      "capabilities": [
+        "OpenTimelineIO unbaked multi-track NLE project assembly (.otio / .fcpxml)",
+        "Sample-accurate J-cut / L-cut audio offsets & Beat-1..4 markers"
+      ],
+      "verified_on_d_drive": true,
+      "status": "PASS"
+    },
+    {
+      "name": "beat_this",
+      "import_name": "beat_this",
+      "install_kind": "git_and_pip_target",
+      "version": "1.1.0",
+      "github_url": "https://github.com/CPJKU/beat_this",
+      "stars": 650,
+      "star_tier": "ISMIR 2024 SOTA Musical Beat & Downbeat Transformer",
+      "license": "MIT",
+      "disk_path": "D:\\NFL AI\\vendor_pkgs\\beat_this\\__init__.py",
+      "repo_path": "D:\\NFL AI\\tools\\vendor\\beat_this",
+      "capabilities": [
+        "Sample-accurate BGM downbeat & tempo grid extraction",
+        "Rhythm-quantized scene & subclip transition alignment"
+      ],
+      "verified_on_d_drive": true,
+      "status": "PASS"
+    },
+    {
+      "name": "whisperx",
+      "import_name": "whisperx",
+      "install_kind": "pip_target",
+      "version": "3.8.6",
+      "github_url": "https://github.com/m-bain/whisperX",
+      "stars": 19500,
+      "star_tier": "19.5k+★ (Phoneme Forced Alignment & Word-Level Timestamps)",
+      "license": "BSD-2-Clause",
+      "disk_path": "D:\\NFL AI\\vendor_pkgs\\whisperx\\__init__.py",
+      "repo_path": "D:\\NFL AI\\vendor_pkgs\\whisperx",
+      "capabilities": [
+        "Word-level & phoneme speech forced alignment over TTS audio",
+        "J-cut / L-cut phrase-boundary timing & SRT/ASS word highlights"
+      ],
+      "verified_on_d_drive": true,
+      "status": "PASS"
+    },
+    {
+      "name": "audio-separator",
+      "import_name": "audio_separator",
+      "install_kind": "pip_target",
+      "version": "0.48.0",
+      "github_url": "https://github.com/nomadkaraoke/python-audio-separator",
+      "stars": 1800,
+      "star_tier": "1.8k+★ (BS-RoFormer / Demucs Neural Stem Separation)",
+      "license": "MIT",
+      "disk_path": "D:\\NFL AI\\vendor_pkgs\\audio_separator\\__init__.py",
+      "repo_path": "D:\\NFL AI\\vendor_pkgs\\audio_separator",
+      "capabilities": [
+        "Crowd roar vs. broadcast announcer stem extraction from footage",
+        "Duck-clean ambient bed generation for Fair-Use stereo spatialization"
+      ],
+      "verified_on_d_drive": true,
+      "status": "PASS"
+    },
+    {
+      "name": "sam2",
+      "import_name": "sam2",
+      "install_kind": "git_and_pip_target",
+      "version": "0.1.0",
+      "github_url": "https://github.com/facebookresearch/sam2",
+      "stars": 16500,
+      "star_tier": "16.5k+★ (Meta AI Segment Anything 2 Video Player Masking)",
+      "license": "Apache-2.0",
+      "disk_path": "D:\\NFL AI\\vendor_pkgs\\sam2\\__init__.py",
+      "repo_path": "D:\\NFL AI\\tools\\vendor\\sam2",
+      "capabilities": [
+        "Zero-shot video player silhouette & turf foot-ring occlusion masks",
+        "Pure PyTorch CPU/CUDA Windows inference (SAM2_BUILD_CUDA=0)"
+      ],
+      "verified_on_d_drive": true,
+      "status": "PASS"
+    },
+    {
+      "name": "Practical-RIFE",
+      "import_name": "model.warplayer",
+      "install_kind": "git_repo",
+      "version": "git-bbfd2ea",
+      "github_url": "https://github.com/hzwer/Practical-RIFE",
+      "stars": 5200,
+      "star_tier": "5.2k+★ (Real-Time Intermediate Flow Estimation Slow-Motion)",
+      "license": "MIT",
+      "disk_path": "D:\\NFL AI\\tools\\vendor\\Practical-RIFE\\model\\warplayer.py",
+      "repo_path": "D:\\NFL AI\\tools\\vendor\\Practical-RIFE",
+      "capabilities": [
+        "Bidirectional optical-flow frame synthesis eliminating slow-mo ghosting",
+        "Clean 2x-4x broadcast climax slow-motion without frame blending"
+      ],
+      "verified_on_d_drive": true,
+      "status": "PASS"
+    },
+    {
+      "name": "PnLCalib",
+      "import_name": "utils.utils_calib",
+      "install_kind": "git_repo",
+      "version": "git-4208886",
+      "github_url": "https://github.com/mguti97/PnLCalib",
+      "stars": 180,
+      "star_tier": "Points-and-Lines Broadcast Camera Homography Calibration",
+      "license": "GPL-3.0",
+      "disk_path": "D:\\NFL AI\\tools\\vendor\\PnLCalib\\utils\\utils_calib.py",
+      "repo_path": "D:\\NFL AI\\tools\\vendor\\PnLCalib",
+      "capabilities": [
+        "Line + hashmark + yard-keypoint camera projection calibration",
+        "Dynamic broadcast camera tilt estimation for perspective foot-rings"
+      ],
+      "verified_on_d_drive": true,
+      "status": "PASS"
+    },
+    {
+      "name": "UniVTG",
+      "import_name": "utils.span_utils",
+      "install_kind": "git_repo",
+      "version": "git-32659ac",
+      "github_url": "https://github.com/showlab/UniVTG",
+      "stars": 380,
+      "star_tier": "Temporal Video Grounding & Play Moment Localization",
+      "license": "MIT",
+      "disk_path": "D:\\NFL AI\\tools\\vendor\\UniVTG\\utils\\span_utils.py",
+      "repo_path": "D:\\NFL AI\\tools\\vendor\\UniVTG",
+      "capabilities": [
+        "Text-query moment span localization over long broadcast chapters",
+        "Semantic play start/end span scoring for exact clip_start_sec selection"
+      ],
+      "verified_on_d_drive": true,
+      "status": "PASS"
+    },
+    {
+      "name": "MMAudio",
+      "import_name": "mmaudio.model.sequence_config",
+      "install_kind": "git_repo",
+      "version": "git-974010a",
+      "github_url": "https://github.com/hkchengrex/MMAudio",
+      "stars": 3100,
+      "star_tier": "3.1k+★ (Video-to-Audio Foley & Cinematic Impact Sound Synthesis)",
+      "license": "MIT",
+      "disk_path": "D:\\NFL AI\\tools\\vendor\\MMAudio\\mmaudio\\model\\sequence_config.py",
+      "repo_path": "D:\\NFL AI\\tools\\vendor\\MMAudio",
+      "capabilities": [
+        "Frame-synchronized foley & stadium roar bed generation cues",
+        "Stereo L/R acoustic imaging metadata for Fair-Use SFX layering"
+      ],
+      "verified_on_d_drive": true,
+      "status": "PASS"
+    }
+  ],
+  "all_verified": true,
+  "errors": []
+}

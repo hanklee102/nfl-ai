@@ -1,0 +1,43 @@
+{
+  "builtin": "schedule",
+  "args": [
+    "CRON_TZ=Asia/Ho_Chi_Minh 0 1 * * *",
+    "agentapi",
+    "new-conversation",
+    "--",
+    "Execute the V6.2 Safe Nightly NFL Draft Factory & Pre-Render QC workflow in D:\\NFL AI (strictly non-destructive; force TEMP/TMP/TMPDIR to D:\\NFL AI\\cache\\temp and REMOTION_TMP to D:\\NFL AI\\cache\\remotion_tmp so 0 bytes touch C:\\, and leverage Antigravity 2.31.2+ clean headless exit):\n1. Hardware, 16-Tool Arsenal & Cache Health Audit: Run `nvidia-smi --query-gpu=name,memory.free,memory.total --format=csv,noheader,nounits` to verify RTX 3050 VRAM headroom, run `python \"D:\\NFL AI\\tools\\install_sports_arsenal.py\" --verify` to confirm all 16/16 V6 GitHub OSS tools on D:\\ with active CUDA, and verify V6 pre-computed caches (`cache/nflverse/`, `cache/smart_cuts/v6_semantic_play_index.json`, `cache/player_tracks/beat2_foot_tracks.json`, `cache/rife_slowmo/`, `cache/audio/bgm_downbeat_grid.json`, `cache/tts/word_timestamps_align.json`, `cache/audio/v6_jl_cut_offsets.json`) plus `python \"D:\\NFL AI\\tools\\colab_offload_pack.py\" --v6-pack` offload readiness.\n2. CapCut Pro 4-Pane Draft & Unbaked .OTIO Refresh: Run `python \"D:\\NFL AI\\src\\otio_timeline_exporter.py\"` to validate/refresh `D:\\NFL AI\\output\\super_bowl_li_v6_unbaked.otio` (6 tracks V1..V3, A1..A3 + `.srt`/`.ass`) and run `python \"D:\\NFL AI\\tools\\build_remotion_draft_preview.py\" --html-only` to refresh `D:\\NFL AI\\output\\remotion_draft_preview.html` and lock `D:\\NFL AI\\cache\\remotion_draft\\draft_review_manifest.json` (`\"awaiting_user_approval\": true`).\n3. Pre-Render Regression & Post-Prod Dry-Run QC: Run `$env:TEMP=\"D:\\NFL AI\\cache\\temp\"; $env:TMP=\"D:\\NFL AI\\cache\\temp\"; python -m unittest tests.test_v6_github_arsenal tests.test_v62_colab_and_workflow` and `python \"D:\\NFL AI\\tools\\resolve_timeline_sync.py\" --dry-run` to refresh CMX 3600 EDL, FCPXML 1.10, `resolve_mcp_sync_plan.json`, and unlisted `youtube_upload_bundle.json` in `D:\\NFL AI\\cache\\postprod_sync\\`, then verify `python \"D:\\NFL AI\\.agents\\scripts\\stop_cache_guard.py\"` returns `{\"decision\": \"allow\"}`.\n4. Hard Morning Draft Gate Stop (Zero Blind Render): NEVER run `run_nfl_video_producer.py` full video renders, NEVER modify `D:\\NFL AI\\output\\super_bowl_li_1hour_doc.mp4`, and NEVER publish publicly to YouTube. Write a concise morning review digest to `D:\\NFL AI\\cache\\postprod_sync\\nightly_run_summary.md` pointing to `D:\\NFL AI\\output\\remotion_draft_preview.html` (`[DRAFT_GATE_LOCKED] awaiting_user_approval=true`) and exit cleanly."
+  ],
+  "restart_policy": "always",
+  "display_name": "Nightly NFL V6.2 Safe Draft Factory & QC",
+  "description": "Every night at 1:00 AM ICT (Asia/Ho_Chi_Minh), prepares & verifies D:\\NFL AI V6.2 16-tool caches and colab-mcp offload manifests, builds the CapCut Desktop Pro 4-Pane Draft (output/remotion_draft_preview.html) + unbaked 6-track .otio + pre-render QC, and stops safely at the Draft Gate (awaiting_user_approval=true) with clean Antigravity 2.31.2+ headless exit (agentapi new-conversation / agy -p) for morning human review. Installation template: copy to ~/.gemini/config/sidecars/nightly-nfl-automation/sidecar.json and enable 'Nightly NFL V6.2 Safe Draft Factory & QC' via sidecar://dashboard (never edit user_config.json directly).",
+  "agent_permissions": {
+    "workspace_uris": [
+      "file:///D:/NFL%20AI"
+    ],
+    "access_grants": [
+      "read_file(D:/NFL AI)",
+      "read_file(C:/Users/Admin/.gemini/antigravity/builtin/skills/automation/SKILL.md)",
+      "read_file(C:/Users/Admin/.gemini/antigravity/builtin/skills/run-workflow/SKILL.md)",
+      "read_file(C:/Users/Admin/.gemini/antigravity/mcp/davinci-resolve)",
+      "read_file(C:/Users/Admin/.gemini/antigravity/mcp/youtube-auto-uploader)",
+      "write_file(D:/NFL AI/cache)",
+      "write_file(D:/NFL AI/output)",
+      "command(nvidia-smi)",
+      "command(ffprobe)",
+      "command(ffmpeg)",
+      "command(python -m unittest)",
+      "command(python \"D:\\NFL AI\\tools\\install_sports_arsenal.py\")",
+      "command(python \"D:\\NFL AI\\tools\\colab_offload_pack.py\")",
+      "command(python \"D:\\NFL AI\\src\\otio_timeline_exporter.py\")",
+      "command(python \"D:\\NFL AI\\tools\\build_remotion_draft_preview.py\")",
+      "command(python \"D:\\NFL AI\\tools\\resolve_timeline_sync.py\")",
+      "command(python \"D:\\NFL AI\\.agents\\scripts\\stop_cache_guard.py\")",
+      "mcp(davinci-resolve/media_pool)",
+      "mcp(davinci-resolve/timeline)",
+      "mcp(davinci-resolve/timeline_markers)",
+      "mcp(davinci-resolve/edit_engine)",
+      "mcp(youtube-auto-uploader/yt_uploader_status)",
+      "mcp(youtube-auto-uploader/yt_uploader_prepare_project_metadata)"
+    ]
+  }
+}

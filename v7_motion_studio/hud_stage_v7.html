@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="vi" style="background: transparent;">
+<head>
+  <meta charset="UTF-8" />
+  <title>NFL AI V7 Procedural Canvas2D Broadcast HUD</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0) !important;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+    }
+    canvas#hud {
+      display: block;
+      width: 1920px;
+      height: 1080px;
+      background: rgba(0, 0, 0, 0);
+    }
+  </style>
+</head>
+<body>
+  <canvas id="hud" width="1920" height="1080"></canvas>
+  <script>
+    const canvas = document.getElementById("hud");
+    const ctx = canvas.getContext("2d", { alpha: true, willReadFrequently: false });
+
+    // Procedural Easing Curves (Motion Canvas / Revideo style)
+    function clamp01(x) {
+      return x < 0 ? 0 : (x > 1 ? 1 : x);
+    }
+    function easeOutExpo(x) {
+      const t = clamp01(x);
+      return t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+    }
+    function easeInOutCubic(x) {
+      const t = clamp01(x);
+      return t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+    }
+    function springCurve(x, damping = 9.0, freq = 15.0) {
+      if (x <= 0) return 0;
+      if (x >= 1.5) return 1;
+      return 1 - Math.exp(-damping * x) * Math.cos(freq * x);
+    }
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function roundRectPath(c, x, y, w, h, r) {
+      const rad = Math.min(r, w * 0.5, h * 0.5);
+      c.beginPath();
+      c.moveTo(x + rad, y);
+      c.lineTo(x + w - rad, y);
+      c.quadraticCurveTo(x + w, y, x + w, y + rad);
+      c.lineTo(x + w, y + h - rad);
+      c.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+      c.lineTo(x + rad, y + h);
+      c.quadraticCurveTo(x, y + h, x, y + h - rad);
+      c.lineTo(x, y + rad);
+      c.quadraticCurveTo(x, y, x + rad, y);
+      c.closePath();
+    }
+
+    // Custom razor-sharp vector icons for AI Director Badge
+    function drawDirectorIcon(c, mode, cx, cy, t) {
+      c.save();
+      c.translate(cx, cy);
+      if (mode === "beat1") {
+        // Camera + 3D AR Target Reticle (#10B981)
+        const pulse = 0.85 + 0.15 * Math.sin(t * 7.5);
+        c.strokeStyle = "#34D399";
+        c.lineWidth = 2.0;
+        const s = 9.5;
+        // 4 corner brackets
+        const b = 4.5;
+        c.beginPath();
+        c.moveTo(-s, -s + b); c.lineTo(-s, -s); c.lineTo(-s + b, -s);
+        c.moveTo(s - b, -s); c.lineTo(s, -s); c.lineTo(s, -s + b);
+        c.moveTo(s, s - b); c.lineTo(s, s); c.lineTo(s - b, s);
+        c.moveTo(-s + b, s); c.lineTo(-s, s); c.lineTo(-s, s - b);
+        c.stroke();
+        // Inner lens ring + live emerald core
+        c.beginPath();
+        c.arc(0, 0, 4.6, 0, Math.PI * 2);
+        c.strokeStyle = "rgba(52, 211, 153, 0.85)";
+        c.lineWidth = 1.6;
+        c.stroke();
+        c.beginPath();
+        c.arc(0, 0, 2.3 * pulse, 0, Math.PI * 2);
+        c.fillStyle = "#10B981";
+        c.fill();
+      } else if (mode === "beat2") {
+        // 3D Orbital Virtual SkyCam Rig (#38BDF8 / #2DD4BF)
+        const rot = t * 1.8;
+        c.strokeStyle = "#38BDF8";
+        c.lineWidth = 1.8;
+        c.beginPath();
+        c.ellipse(0, 1, 10.5, 4.8, -0.22, 0, Math.PI * 2);
+        c.stroke();
+        c.beginPath();
+        c.ellipse(0, -1, 6.5, 9.5, 0.25, 0, Math.PI * 2);
+        c.strokeStyle = "rgba(45, 212, 191, 0.72)";
+        c.lineWidth = 1.4;
+        c.stroke();
+        // Orbiting node + center gimbal core
+        const ox = Math.cos(rot) * 9.5;
+        const oy = Math.sin(rot) * 4.2;
+        c.beginPath();
+        c.arc(ox, oy, 2.3, 0, Math.PI * 2);
+        c.fillStyle = "#FBBF24";
+        c.fill();
+        c.beginPath();
+        c.arc(0, 0, 3.0, 0, Math.PI * 2);
+        c.fillStyle = "#38BDF8";
+        c.fill();
+      } else {
+        // High-Voltage RIFE Slow-Mo / Impact Bolt (#FBBF24)
+        c.fillStyle = "#FBBF24";
+        c.strokeStyle = "#FEF08A";
+        c.lineWidth = 1.0;
+        c.beginPath();
+        c.moveTo(2.0, -10.5);
+        c.lineTo(-7.5, 1.2);
+        c.lineTo(-1.0, 1.2);
+        c.lineTo(-3.2, 10.5);
+        c.lineTo(7.5, -1.5);
+        c.lineTo(1.0, -1.5);
+        c.closePath();
+        c.fill();
+        c.stroke();
+      }
+      c.restore();
+    }
+
+    // Track gliding word pill smoothly across frames
+    let prevClauseId = null;
+    let smoothPillX = 0;
+    let smoothPillW = 0;
+
+    window.resetHUDTracker = function() {
+      prevClauseId = null;
+      smoothPillX = 0;
+      smoothPillW = 0;
+    };
+
+    window.renderHUDFrame = function(state) {
+      const t = state.t;
+      ctx.clearRect(0, 0, 1920, 1080);
+
+      // =========================================================================
+      // HARD Y-BAND CLIPPING SHIELD:
+      // Top Band strictly y = 0..84 (Header at y = 26..76)
+      // Center Stage y = 85..885 MUST BE 100.0% TRANSPARENT (alpha = 0)!
+      // Subtitle Band strictly y = 886..952 (Box at y = 894..950)
+      // Buffer y = 953..974 MUST BE 100.0% TRANSPARENT (>= 22px clean gap)!
+      // Scorebug Band strictly y = 975..1079 (Scorebug at y = 975..1051)
+      // =========================================================================
+
+      // -------------------------------------------------------------------------
+      // 1. TOP HEADER BAR (y = 26..76)
+      // -------------------------------------------------------------------------
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, 1920, 84);
+      ctx.clip();
+
+      const headerEnter = easeOutExpo(t / 0.55);
+      const topY = lerp(-36, 26, headerEnter);
+      const headerH = 50;
+
+      // 1A. Left Broadcast Story Pill: "ACT V • CH09 • THE TURNING POINT"
+      const leftX = 64;
+      ctx.font = "700 18px Bahnschrift, 'Segoe UI', sans-serif";
+      const segA = "ACT V";
+      const dotSep = "  •  ";
+      const segB = "CH09";
+      const segC = "THE TURNING POINT";
+      const wA = ctx.measureText(segA).width;
+      const wDot = ctx.measureText(dotSep).width;
+      const wB = ctx.measureText(segB).width;
+      const wC = ctx.measureText(segC).width;
+      const leftW = Math.ceil(46 + wA + wDot + wB + wDot + wC + 26);
+
+      ctx.save();
+      ctx.shadowColor = "rgba(0, 0, 0, 0.48)";
+      ctx.shadowBlur = 5;
+      ctx.shadowOffsetY = 2;
+      roundRectPath(ctx, leftX, topY, leftW, headerH, 11);
+      const leftGrad = ctx.createLinearGradient(leftX, topY, leftX, topY + headerH);
+      leftGrad.addColorStop(0, "rgba(8, 20, 27, 0.92)");
+      leftGrad.addColorStop(1, "rgba(4, 11, 16, 0.95)");
+      ctx.fillStyle = leftGrad;
+      ctx.fill();
+      ctx.restore();
+
+      // Left Gold Accent Stripe clipped inside pill
+      ctx.save();
+      roundRectPath(ctx, leftX, topY, leftW, headerH, 11);
+      ctx.clip();
+      const stripeGrad = ctx.createLinearGradient(leftX, topY, leftX, topY + headerH);
+      stripeGrad.addColorStop(0, "#FDE68A");
+      stripeGrad.addColorStop(0.5, "#F59E0B");
+      stripeGrad.addColorStop(1, "#B45309");
+      ctx.fillStyle = stripeGrad;
+      ctx.fillRect(leftX, topY, 5.5, headerH);
+      // Top specular sheen
+      ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
+      ctx.fillRect(leftX, topY, leftW, headerH * 0.46);
+      ctx.restore();
+
+      // Crisp Glass Border
+      roundRectPath(ctx, leftX + 0.5, topY + 0.5, leftW - 1, headerH - 1, 11);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.18)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Live Tally Dot
+      const tallyPulse = 0.65 + 0.35 * Math.sin(t * 5.2);
+      ctx.beginPath();
+      ctx.arc(leftX + 24, topY + 25, 4.5, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(16, 185, 129, ${tallyPulse.toFixed(3)})`;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(leftX + 24, topY + 25, 8.0, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(16, 185, 129, ${(0.32 * tallyPulse).toFixed(3)})`;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      // Left Pill Typography
+      ctx.font = "700 18px Bahnschrift, 'Segoe UI', sans-serif";
+      ctx.textBaseline = "middle";
+      let tx = leftX + 42;
+      const ty = topY + 25.5;
+      ctx.fillStyle = "#FBBF24";
+      ctx.fillText(segA, tx, ty); tx += wA;
+      ctx.fillStyle = "rgba(148, 163, 184, 0.72)";
+      ctx.fillText(dotSep, tx, ty); tx += wDot;
+      ctx.fillStyle = "#34D399";
+      ctx.fillText(segB, tx, ty); tx += wB;
+      ctx.fillStyle = "rgba(148, 163, 184, 0.72)";
+      ctx.fillText(dotSep, tx, ty); tx += wDot;
+      ctx.fillStyle = "#F8FAFC";
+      ctx.fillText(segC, tx, ty);
+
+      // 1B. Right Dynamic AI Director Mode Badge (y = 26..76, right-anchored x = 1856)
+      const rightEdge = 1856;
+      const modeInfo = state.director_badge;
+      ctx.font = "700 17.5px Bahnschrift, 'Segoe UI', sans-serif";
+      const mainLabelW = ctx.measureText(modeInfo.label).width;
+      ctx.font = "700 13.5px Bahnschrift, 'Segoe UI', sans-serif";
+      const subTagW = ctx.measureText(modeInfo.sub_tag).width + 20;
+      const targetBadgeW = Math.ceil(52 + mainLabelW + 16 + subTagW + 18);
+
+      // Smooth morph scale/slide on mode transitions
+      const transProg = easeOutExpo(modeInfo.transition_progress);
+      const badgeW = lerp(modeInfo.prev_width_hint || targetBadgeW, targetBadgeW, transProg);
+      const badgeX = rightEdge - badgeW;
+
+      ctx.save();
+      ctx.shadowColor = "rgba(0, 0, 0, 0.48)";
+      ctx.shadowBlur = 5;
+      ctx.shadowOffsetY = 2;
+      roundRectPath(ctx, badgeX, topY, badgeW, headerH, 11);
+      const bGrad = ctx.createLinearGradient(badgeX, topY, badgeX + badgeW, topY + headerH);
+      bGrad.addColorStop(0, modeInfo.bg_start);
+      bGrad.addColorStop(1, modeInfo.bg_end);
+      ctx.fillStyle = bGrad;
+      ctx.fill();
+      ctx.restore();
+
+      // Inner specular sweep on Beat transitions & Impact
+      ctx.save();
+      roundRectPath(ctx, badgeX, topY, badgeW, headerH, 11);
+      ctx.clip();
+      ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
+      ctx.fillRect(badgeX, topY, badgeW, headerH * 0.46);
+      if (modeInfo.transition_progress < 0.95) {
+        const sweepX = lerp(badgeX - 90, badgeX + badgeW + 90, easeOutExpo(modeInfo.transition_progress));
+        const swGrad = ctx.createLinearGradient(sweepX - 55, topY, sweepX + 55, topY + headerH);
+        swGrad.addColorStop(0, "rgba(255, 255, 255, 0)");
+        swGrad.addColorStop(0.5, "rgba(255, 255, 255, 0.24)");
+        swGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = swGrad;
+        ctx.fillRect(sweepX - 60, topY, 120, headerH);
+      }
+      ctx.restore();
+
+      roundRectPath(ctx, badgeX + 0.5, topY + 0.5, badgeW - 1, headerH - 1, 11);
+      ctx.strokeStyle = modeInfo.border_color;
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      // Vector Icon + Text + Sub-Tag Pill (alpha faded smoothly over first 120ms of mode switch)
+      const contentAlpha = clamp01(0.25 + 0.75 * easeOutExpo(modeInfo.transition_progress * 1.6));
+      ctx.save();
+      ctx.globalAlpha = contentAlpha;
+      drawDirectorIcon(ctx, modeInfo.icon_mode, badgeX + 26, topY + 25, t);
+
+      ctx.font = "700 17.5px Bahnschrift, 'Segoe UI', sans-serif";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillText(modeInfo.label, badgeX + 48, topY + 25.5);
+
+      const pillSubX = badgeX + badgeW - subTagW - 14;
+      roundRectPath(ctx, pillSubX, topY + 11, subTagW, 28, 7);
+      ctx.fillStyle = modeInfo.pill_bg;
+      ctx.fill();
+      roundRectPath(ctx, pillSubX + 0.5, topY + 11.5, subTagW - 1, 27, 7);
+      ctx.strokeStyle = modeInfo.pill_border;
+      ctx.lineWidth = 1.0;
+      ctx.stroke();
+
+      ctx.font = "700 13.5px Bahnschrift, 'Segoe UI', sans-serif";
+      ctx.fillStyle = modeInfo.pill_text_color;
+      ctx.textAlign = "center";
+      ctx.fillText(modeInfo.sub_tag, pillSubX + subTagW * 0.5, topY + 25.5);
+      ctx.textAlign = "left";
+      ctx.restore();
+
+      ctx.restore(); // End Top Header Clip (y = 0..84)
+
+      // -------------------------------------------------------------------------
+      // 2. VIETNAMESE WORD-SYNCED KINETIC SUBTITLES (y = 892..952)
+      //    >= 23px clean transparent buffer above Scorebug (y = 975..1051)!
+      // -------------------------------------------------------------------------
+      if (state.subtitle && state.subtitle.visible && state.subtitle.alpha > 0.01) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 890, 1920, 62); // Strictly inside y = 890..952!
+        ctx.clip();
+
+        const sub = state.subtitle;
+        ctx.globalAlpha = clamp01(sub.alpha);
+
+        const fontStr = "700 24.5px 'Segoe UI', Arial, sans-serif";
+        ctx.font = fontStr;
+        ctx.textBaseline = "alphabetic";
+
+        const spaceW = ctx.measureText(" ").width * 1.12;
+        const wordMetrics = [];
+        let totalTextW = 0;
+        for (let i = 0; i < sub.words.length; i++) {
+          const wStr = sub.words[i].word;
+          const ww = ctx.measureText(wStr).width;
+          wordMetrics.push({ word: wStr, width: ww, xRel: totalTextW, state: sub.words[i].state, is_gold: sub.words[i].is_gold });
+          totalTextW += ww + (i < sub.words.length - 1 ? spaceW : 0);
+        }
+
+        const padX = 28;
+        const boxW = Math.ceil(totalTextW + padX * 2);
+        const boxH = 54; // y = 895..949 (54px tall, strictly inside y = 892..952!)
+        const slideY = (1.0 - easeOutExpo(sub.enter_progress)) * 4.0;
+        const boxX = Math.round(960 - boxW * 0.5);
+        const boxY = Math.round(895 + slideY); // Clamped <= 899, bottom <= 952!
+        const safeBoxY = Math.min(boxY, 898);
+
+        // Frosted Dark Slate Container
+        roundRectPath(ctx, boxX, safeBoxY, boxW, boxH, 11);
+        const subGrad = ctx.createLinearGradient(boxX, safeBoxY, boxX, safeBoxY + boxH);
+        subGrad.addColorStop(0, "rgba(6, 15, 23, 0.90)");
+        subGrad.addColorStop(1, "rgba(3, 9, 15, 0.94)");
+        ctx.fillStyle = subGrad;
+        ctx.fill();
+
+        roundRectPath(ctx, boxX + 0.5, safeBoxY + 0.5, boxW - 1, boxH - 1, 11);
+        ctx.strokeStyle = sub.is_climax ? "rgba(245, 158, 11, 0.52)" : "rgba(52, 211, 153, 0.36)";
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+
+        // Active Word Smooth Gliding Pill
+        const textStartX = boxX + padX;
+        const activeIdx = sub.active_word_index;
+        if (activeIdx >= 0 && activeIdx < wordMetrics.length) {
+          const wm = wordMetrics[activeIdx];
+          const targetPX = textStartX + wm.xRel - 7;
+          const targetPW = wm.width + 14;
+
+          if (prevClauseId !== sub.clause_id) {
+            prevClauseId = sub.clause_id;
+            smoothPillX = targetPX;
+            smoothPillW = targetPW;
+          } else {
+            smoothPillX = lerp(smoothPillX, targetPX, 0.58);
+            smoothPillW = lerp(smoothPillW, targetPW, 0.58);
+          }
+
+          const pillY = safeBoxY + 7;
+          const pillH = 40;
+          roundRectPath(ctx, smoothPillX, pillY, smoothPillW, pillH, 8);
+          const pGrad = ctx.createLinearGradient(smoothPillX, pillY, smoothPillX, pillY + pillH);
+          if (wm.is_gold) {
+            pGrad.addColorStop(0, "#F59E0B");
+            pGrad.addColorStop(1, "#B45309");
+          } else {
+            pGrad.addColorStop(0, "#10B981");
+            pGrad.addColorStop(1, "#047857");
+          }
+          ctx.fillStyle = pGrad;
+          ctx.fill();
+
+          roundRectPath(ctx, smoothPillX + 0.5, pillY + 0.5, smoothPillW - 1, pillH - 1, 8);
+          ctx.strokeStyle = wm.is_gold ? "rgba(254, 240, 138, 0.75)" : "rgba(167, 243, 208, 0.65)";
+          ctx.lineWidth = 1.0;
+          ctx.stroke();
+        }
+
+        // Draw Vietnamese Words with Crisp Diacritics (zero clipping!)
+        const baselineY = safeBoxY + 36; // Cap+stacked-diacritics top ~ safeBoxY + 9, descender bottom ~ safeBoxY + 44
+        ctx.font = fontStr;
+        for (let i = 0; i < wordMetrics.length; i++) {
+          const wm = wordMetrics[i];
+          const wx = textStartX + wm.xRel;
+          ctx.save();
+          ctx.shadowColor = "rgba(0, 0, 0, 0.72)";
+          ctx.shadowBlur = 3;
+          ctx.shadowOffsetY = 1;
+          if (wm.state === "active") {
+            ctx.fillStyle = "#FFFFFF";
+          } else if (wm.state === "spoken") {
+            ctx.fillStyle = "#F8FAFC";
+          } else {
+            ctx.fillStyle = "rgba(203, 213, 225, 0.74)";
+          }
+          ctx.fillText(wm.word, wx, baselineY);
+          ctx.restore();
+        }
+
+        ctx.restore(); // End Subtitle Clip (y = 890..952)
+      }
+
+      // -------------------------------------------------------------------------
+      // 3. NEXT-GEN BROADCAST SCOREBUG + WIN-PROBABILITY SPARKLINE
+      //    Strictly y = 975..1051, centered x = 420..1500 (1080x76)
+      // -------------------------------------------------------------------------
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(418, 975, 1084, 80); // Strictly y >= 975 so y = 953..974 is 100% alpha=0!
+      ctx.clip();
+
+      const sbEnter = easeOutExpo(t / 0.50);
+      const sbX = 420;
+      const sbY = Math.round(lerp(1060, 975, sbEnter));
+      const sbW = 1080;
+      const sbH = 76; // 975 + 76 = 1051!
+      const sb = state.scorebug;
+
+      // Outer Chassis Clipped Region
+      ctx.save();
+      roundRectPath(ctx, sbX, sbY, sbW, sbH, 12);
+      ctx.clip();
+
+      // Base Carbon-Obsidian Chassis
+      const baseGrad = ctx.createLinearGradient(sbX, sbY, sbX, sbY + sbH);
+      baseGrad.addColorStop(0, "#111C2D");
+      baseGrad.addColorStop(0.48, "#0A121E");
+      baseGrad.addColorStop(1, "#050911");
+      ctx.fillStyle = baseGrad;
+      ctx.fillRect(sbX, sbY, sbW, sbH);
+
+      // Zone 1: NE Patriots Plate (x = 420..596, w = 176)
+      const neGrad = ctx.createLinearGradient(420, sbY, 596, sbY + sbH);
+      neGrad.addColorStop(0, "#002244");
+      neGrad.addColorStop(1, "#0A2E5C");
+      ctx.fillStyle = neGrad;
+      ctx.fillRect(420, sbY, 176, sbH);
+      // NE Crimson Left Stripe
+      ctx.fillStyle = "#C60C30";
+      ctx.fillRect(420, sbY, 6, sbH);
+      // NE Score Inset
+      ctx.fillStyle = "rgba(2, 8, 18, 0.52)";
+      ctx.fillRect(528, sbY, 68, sbH);
+
+      ctx.font = "800 28px Bahnschrift, 'Segoe UI', sans-serif";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillText("NE", 438, sbY + 37);
+      ctx.font = "700 10.5px Bahnschrift, 'Segoe UI', sans-serif";
+      ctx.fillStyle = "#93C5FD";
+      ctx.fillText("PATRIOTS", 438, sbY + 52);
+
+      // NE Timeouts (3 bars)
+      for (let k = 0; k < 3; k++) {
+        roundRectPath(ctx, 438 + k * 21, sbY + 60, 16, 4, 2);
+        ctx.fillStyle = "#FBBF24";
+        ctx.fill();
+      }
+      // NE Possession Dot (activates at t >= 11.20s turnover!)
+      if (sb.possession === "NE") {
+        ctx.beginPath();
+        ctx.arc(514, sbY + 28, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#FBBF24";
+        ctx.fill();
+      }
+      // NE Score "12"
+      ctx.font = "800 39px Bahnschrift, 'Segoe UI', sans-serif";
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textAlign = "center";
+      ctx.fillText("12", 562, sbY + 51);
+      ctx.textAlign = "left";
+
+      // Zone 2: ATL Falcons Plate (x = 596..772, w = 176)
+      const atlGrad = ctx.createLinearGradient(596, sbY, 772, sbY + sbH);
+      atlGrad.addColorStop(0, "#98142B");
+      atlGrad.addColorStop(1, "#5E0A19");
+      ctx.fillStyle = atlGrad;
+      ctx.fillRect(596, sbY, 176, sbH);
+      ctx.fillStyle = "rgba(18, 2, 6, 0.50)";
+      ctx.fillRect(704, sbY, 68, sbH);
+
+      ctx.font = "800 28px Bahnschrift, 'Segoe UI', sans-serif";
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillText("ATL", 610, sbY + 37);
+      ctx.font = "700 10.5px Bahnschrift, 'Segoe UI', sans-serif";
+      ctx.fillStyle = "#FECDD3";
+      ctx.fillText("FALCONS", 610, sbY + 52);
+
+      for (let k = 0; k < 3; k++) {
+        roundRectPath(ctx, 610 + k * 21, sbY + 60, 16, 4, 2);
+        ctx.fillStyle = k < 2 ? "#FBBF24" : "rgba(255,255,255,0.22)";
+        ctx.fill();
+      }
+      if (sb.possession === "ATL") {
+        ctx.beginPath();
+        ctx.arc(690, sbY + 28, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#FBBF24";
+        ctx.fill();
+      }
+      ctx.font = "800 39px Bahnschrift, 'Segoe UI', sans-serif";
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textAlign = "center";
+      ctx.fillText("28", 738, sbY + 51);
+      ctx.textAlign = "left";
+
+      // Vertical Divider Lines
+      ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+      ctx.fillRect(595.5, sbY, 1, sbH);
+      ctx.fillRect(772, sbY, 1.5, sbH);
+
+      // Zone 3: Clock & Down/Distance Center (x = 773..1056, w = 283)
+      // Top Clock Row: "4TH  8:31"
+      roundRectPath(ctx, 788, sbY + 9, 52, 24, 5);
+      ctx.fillStyle = "rgba(245, 158, 11, 0.18)";
+      ctx.fill();
+      ctx.font = "700 15.5px Bahnschrift, 'Segoe UI', sans-serif";
+      ctx.fillStyle = "#FBBF24";
+      ctx.textAlign = "center";
+      ctx.fillText("4TH", 814, sbY + 26.5);
+
+      ctx.font = "800 24px Bahnschrift, 'Segoe UI', sans-serif";
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textAlign = "left";
+      ctx.fillText("8:31", 852, sbY + 28.5);
+
+      // NFL SB LI Shield Tag on right of clock row
+      roundRectPath(ctx, 948, sbY + 9, 92, 24, 5);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+      ctx.fill();
+      ctx.font = "700 13px Bahnschrift, 'Segoe UI', sans-serif";
+      ctx.fillStyle = "#CBD5E1";
+      ctx.textAlign = "center";
+      ctx.fillText("SB LI • Q4", 994, sbY + 25.5);
+
+      // Bottom Situation Pill: "3RD & 1 • ATL 36"
+      roundRectPath(ctx, 788, sbY + 39, 252, 28, 6);
+      const sitGrad = ctx.createLinearGradient(788, sbY + 39, 1040, sbY + 67);
+      if (sb.is_impact) {
+        sitGrad.addColorStop(0, "rgba(180, 83, 9, 0.45)");
+        sitGrad.addColorStop(1, "rgba(120, 53, 15, 0.45)");
+      } else {
+        sitGrad.addColorStop(0, "rgba(30, 41, 59, 0.85)");
+        sitGrad.addColorStop(1, "rgba(15, 23, 42, 0.90)");
+      }
+      ctx.fillStyle = sitGrad;
+      ctx.fill();
+      roundRectPath(ctx, 788.5, sbY + 39.5, 251, 27, 6);
+      ctx.strokeStyle = sb.is_impact ? "rgba(251, 191, 36, 0.55)" : "rgba(255, 255, 255, 0.14)";
+      ctx.lineWidth = 1.0;
+      ctx.stroke();
+
+      ctx.font = "700 17.5px Bahnschrift, 'Segoe UI', sans-serif";
+      ctx.fillStyle = "#FDE68A";
+      ctx.textAlign = "center";
+      ctx.fillText("3RD & 1  •  ATL 36", 914, sbY + 59);
+      ctx.textAlign = "left";
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+      ctx.fillRect(1056, sbY, 1.5, sbH);
+
+      // Zone 4: Embedded Live Win-Probability Sparkline & Turnover Flare (x = 1058..1500, w = 442)
+      const spX = 1072;
+      const spW = 414;
+      const chartTop = sbY + 34;
+      const chartBot = sbY + 68;
+      const chartH = chartBot - chartTop;
+
+      // Subtle tactical telemetry grid lines
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.moveTo(spX, chartTop + chartH * 0.5);
+      ctx.lineTo(spX + spW, chartTop + chartH * 0.5);
+      ctx.moveTo(spX, chartBot);
+      ctx.lineTo(spX + spW, chartBot);
+      ctx.stroke();
+
+      if (!sb.is_impact) {
+        // Pre-Impact Header: "WIN PROBABILITY" + "ATL 99.6%"
+        ctx.font = "700 12.5px Bahnschrift, 'Segoe UI', sans-serif";
+        ctx.fillStyle = "#94A3B8";
+        ctx.fillText("LIVE WIN PROBABILITY", spX, sbY + 23);
+
+        const wpBadgeW = 114;
+        const wpBadgeX = spX + spW - wpBadgeW;
+        roundRectPath(ctx, wpBadgeX, sbY + 6, wpBadgeW, 23, 6);
+        ctx.fillStyle = "rgba(153, 27, 27, 0.82)";
+        ctx.fill();
+        roundRectPath(ctx, wpBadgeX + 0.5, sbY + 6.5, wpBadgeW - 1, 22, 6);
+        ctx.strokeStyle = "rgba(248, 113, 113, 0.55)";
+        ctx.lineWidth = 1.0;
+        ctx.stroke();
+
+        ctx.font = "700 14.5px Bahnschrift, 'Segoe UI', sans-serif";
+        ctx.fillStyle = "#FEE2E2";
+        ctx.textAlign = "center";
+        ctx.fillText("ATL 99.6%", wpBadgeX + wpBadgeW * 0.5, sbY + 22.5);
+        ctx.textAlign = "left";
+      } else {
+        // Impact Header (t >= 11.20s): Gold "TURNOVER • STRIP-SACK!" + Emerald "+24.6% NE SWING"
+        const popScale = springCurve(sb.impact_elapsed * 1.4, 8.5, 16.0);
+        const flareW = 228;
+        roundRectPath(ctx, spX, sbY + 5, flareW, 24, 6);
+        const flGrad = ctx.createLinearGradient(spX, sbY + 5, spX + flareW, sbY + 29);
+        flGrad.addColorStop(0, "#FDE047");
+        flGrad.addColorStop(0.5, "#F59E0B");
+        flGrad.addColorStop(1, "#D97706");
+        ctx.fillStyle = flGrad;
+        ctx.fill();
+
+        // Draw crisp dark vector bolt + text on gold flare pill
+        ctx.save();
+        ctx.translate(spX + 16, sbY + 17);
+        ctx.fillStyle = "#050E0B";
+        ctx.beginPath();
+        ctx.moveTo(1.5, -7.5);
+        ctx.lineTo(-5.5, 0.8);
+        ctx.lineTo(-0.8, 0.8);
+        ctx.lineTo(-2.2, 7.5);
+        ctx.lineTo(5.5, -1.0);
+        ctx.lineTo(0.8, -1.0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        ctx.font = "800 14.2px Bahnschrift, 'Segoe UI', sans-serif";
+        ctx.fillStyle = "#050E0B";
+        ctx.textAlign = "center";
+        ctx.fillText("TURNOVER • STRIP-SACK!", spX + flareW * 0.5 + 7, sbY + 22);
+
+        const swW = 176;
+        const swX = spX + spW - swW;
+        roundRectPath(ctx, swX, sbY + 5, swW, 24, 6);
+        ctx.fillStyle = "rgba(6, 78, 59, 0.94)";
+        ctx.fill();
+        roundRectPath(ctx, swX + 0.5, sbY + 5.5, swW - 1, 23, 6);
+        ctx.strokeStyle = `rgba(52, 211, 153, ${clamp01(0.5 + 0.4 * popScale).toFixed(2)})`;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.font = "800 14px Bahnschrift, 'Segoe UI', sans-serif";
+        ctx.fillStyle = "#6EE7B7";
+        ctx.fillText(`+${sb.ne_swing_pct.toFixed(1)}% NE SWING`, swX + swW * 0.5, sbY + 22);
+        ctx.textAlign = "left";
+      }
+
+      // Bezier Win-Probability Mini-Curve
+      // Pre-impact path spans spX .. spX + 310 (Q1 50% -> Q2 93.6% -> Q3 99.8% -> Q4 99.6%)
+      const preEndX = spX + lerp(285, 315, clamp01(t / 11.2));
+      const y50 = chartTop + chartH * 0.78;
+      const y996 = chartTop + 4.5;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(spX, y50);
+      ctx.bezierCurveTo(
+        spX + 75, y50 - 4,
+        spX + 115, chartTop + 7,
+        spX + 185, chartTop + 4.5
+      );
+      ctx.lineTo(preEndX, y996);
+
+      // Area fill under pre-impact ATL curve
+      ctx.save();
+      ctx.lineTo(preEndX, chartBot);
+      ctx.lineTo(spX, chartBot);
+      ctx.closePath();
+      const areaGrad = ctx.createLinearGradient(0, chartTop, 0, chartBot);
+      areaGrad.addColorStop(0, "rgba(239, 68, 68, 0.34)");
+      areaGrad.addColorStop(1, "rgba(239, 68, 68, 0.02)");
+      ctx.fillStyle = areaGrad;
+      ctx.fill();
+      ctx.restore();
+
+      // Stroke pre-impact ATL curve
+      ctx.beginPath();
+      ctx.moveTo(spX, y50);
+      ctx.bezierCurveTo(
+        spX + 75, y50 - 4,
+        spX + 115, chartTop + 7,
+        spX + 185, chartTop + 4.5
+      );
+      ctx.lineTo(preEndX, y996);
+      ctx.strokeStyle = "#F87171";
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      if (!sb.is_impact) {
+        // Pulsing live beacon on 99.6% plateau
+        const pRad = 3.6 + 1.2 * Math.sin(t * 8.0);
+        ctx.beginPath();
+        ctx.arc(preEndX, y996, pRad, 0, Math.PI * 2);
+        ctx.fillStyle = "#FCA5A5";
+        ctx.fill();
+      } else {
+        // Impact Swing Segment: Sharp inflection at preEndX plunging toward NE comeback!
+        const swProg = easeOutExpo(sb.impact_elapsed / 1.35);
+        const curSwingX = lerp(preEndX, spX + spW - 12, swProg);
+        const targetSwingY = chartTop + chartH * 0.72; // Sharp +24.6% NE inflection!
+        const curSwingY = lerp(y996, targetSwingY, swProg);
+
+        // Emerald-Gold area under NE swing
+        ctx.beginPath();
+        ctx.moveTo(preEndX, y996);
+        ctx.bezierCurveTo(
+          lerp(preEndX, curSwingX, 0.35), y996 + (curSwingY - y996) * 0.65,
+          lerp(preEndX, curSwingX, 0.7), curSwingY,
+          curSwingX, curSwingY
+        );
+        ctx.lineTo(curSwingX, chartBot);
+        ctx.lineTo(preEndX, chartBot);
+        ctx.closePath();
+        const neArea = ctx.createLinearGradient(0, chartTop, 0, chartBot);
+        neArea.addColorStop(0, "rgba(16, 185, 129, 0.48)");
+        neArea.addColorStop(1, "rgba(245, 158, 11, 0.08)");
+        ctx.fillStyle = neArea;
+        ctx.fill();
+
+        // Crisp glowing Emerald-Gold swing stroke
+        ctx.beginPath();
+        ctx.moveTo(preEndX, y996);
+        ctx.bezierCurveTo(
+          lerp(preEndX, curSwingX, 0.35), y996 + (curSwingY - y996) * 0.65,
+          lerp(preEndX, curSwingX, 0.7), curSwingY,
+          curSwingX, curSwingY
+        );
+        const swingStroke = ctx.createLinearGradient(preEndX, y996, curSwingX, curSwingY);
+        swingStroke.addColorStop(0, "#FBBF24");
+        swingStroke.addColorStop(1, "#10B981");
+        ctx.strokeStyle = swingStroke;
+        ctx.lineWidth = 3.0;
+        ctx.stroke();
+
+        // Inflection burst point + live NE head
+        ctx.beginPath();
+        ctx.arc(preEndX, y996, 3.8, 0, Math.PI * 2);
+        ctx.fillStyle = "#FDE047";
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(curSwingX, curSwingY, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#10B981";
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(curSwingX, curSwingY, 8.5, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(16, 185, 129, 0.45)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        // Micro EPA callout label inside chart
+        if (swProg > 0.35) {
+          ctx.font = "700 12px Bahnschrift, 'Segoe UI', sans-serif";
+          ctx.fillStyle = "#FDE68A";
+          ctx.fillText("EPA +5.72", preEndX - 66, chartBot - 5);
+        }
+      }
+      ctx.restore();
+
+      // Top Glass Bevel & Impact Gold Shock-Sweep across Scorebug Chassis
+      ctx.fillStyle = "rgba(255, 255, 255, 0.07)";
+      ctx.fillRect(sbX, sbY, sbW, 3);
+
+      if (sb.flare_progress > 0 && sb.flare_progress < 1.0) {
+        const fx = lerp(sbX - 180, sbX + sbW + 180, easeOutExpo(sb.flare_progress));
+        const fGrad = ctx.createLinearGradient(fx - 120, sbY, fx + 120, sbY + sbH);
+        fGrad.addColorStop(0, "rgba(251, 191, 36, 0)");
+        fGrad.addColorStop(0.5, `rgba(253, 224, 71, ${(0.45 * (1 - sb.flare_progress)).toFixed(3)})`);
+        fGrad.addColorStop(1, "rgba(251, 191, 36, 0)");
+        ctx.fillStyle = fGrad;
+        ctx.fillRect(fx - 130, sbY, 260, sbH);
+      }
+
+      ctx.restore(); // End Scorebug inner rounded clip
+
+      // Outer Scorebug Rim Border
+      roundRectPath(ctx, sbX + 0.75, sbY + 0.75, sbW - 1.5, sbH - 1.5, 12);
+      if (sb.is_impact && sb.impact_elapsed < 1.6) {
+        const glowA = lerp(0.92, 0.45, clamp01(sb.impact_elapsed / 1.6));
+        ctx.strokeStyle = `rgba(251, 191, 36, ${glowA.toFixed(3)})`;
+        ctx.lineWidth = 2.0;
+      } else {
+        ctx.strokeStyle = sb.is_impact ? "rgba(52, 211, 153, 0.48)" : "rgba(255, 255, 255, 0.20)";
+        ctx.lineWidth = 1.4;
+      }
+      ctx.stroke();
+
+      ctx.restore(); // End Scorebug Band Clip (y = 975..1055)
+      return true;
+    };
+  </script>
+</body>
+</html>

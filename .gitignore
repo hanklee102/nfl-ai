@@ -1,0 +1,82 @@
+# =============================================================================
+# NFL AI Broadcast Engine — .gitignore
+# Protects secrets, multi-GB runtime caches, rendered outputs, copyrighted raw
+# broadcast footage, and portable binary installations installed via scripts.
+# =============================================================================
+
+# --- Secrets & Environment Files (NEVER commit real API keys) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+credentials.json
+client_secret*.json
+
+# --- Python & Testing Artifacts ---
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+test_tmp/
+logs/
+
+# --- Offline Release Bundles (contain live .env & multi-GB archives) ---
+release/
+*.zip
+*.zip.tmp
+*.7z
+*.tar.gz
+
+# --- Heavy Runtime Caches (42+ GB) — keep only cache/build_storyboard.py ---
+cache/*
+!cache/build_storyboard.py
+
+# --- Rendered Video / Audio / Preview Outputs (6.9+ GB) ---
+output/
+
+# --- Raw Broadcast YouTube Footage (1.7+ GB; fetched via src/media_fetcher.py) ---
+assets/footage/
+
+# --- Blender Auto-Backup Files ---
+*.blend1
+*.blend2
+
+# --- Portable Binaries & Installed Site-Packages (restored via bootstrap/arsenal scripts) ---
+vendor_pkgs/
+tools/blender/
+
+# --- Third-Party Vendored Git Repos (cloned & patched by install_sports_arsenal.py / install_storyline_arsenal.py) ---
+tools/vendor/*
+!tools/vendor/*.json
+
+# --- Node.js / Remotion Build Dependencies (restored via `npm.cmd ci` in remotion_studio/) ---
+remotion_studio/node_modules/
+remotion_studio/.remotion/
+remotion_studio/out/
+remotion_studio/build/
+node_modules/
+npm-debug.log*
+
+# --- Ephemeral Multi-Agent Swarm Working Logs (280+ MB) ---
+.agents/teamwork/
+
+# --- OS / Editor / Misc Temp Files ---
+.DS_Store
+Thumbs.db
+desktop.ini
+*.tmp
+*.bak
+*.swp
+*.log
+.vscode/
+.idea/

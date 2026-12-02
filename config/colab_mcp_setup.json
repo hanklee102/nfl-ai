@@ -1,0 +1,102 @@
+{
+  "schema_version": "6.2.0",
+  "title": "NFL AI V6.2 — Google Colab MCP Registration, Multi-Channel AGY_ACCOUNT Routing & Headless CLI Templates",
+  "description": "Ready-to-merge MCP server configuration for googlecolab/colab-mcp (Runtime Mode & Session Proxy Mode + dak-notebook fallback), AGY_ACCOUNT multi-channel YouTube dispatch conventions, and Antigravity 2.31.2+ headless `agy -p` workflow commands with strict D:\\NFL AI\\cache\\ containment (0 bytes written to C:\\).",
+  "mcp_config_registration_template": {
+    "target_config_path": "~/.gemini/config/mcp_config.json",
+    "mcpServers": {
+      "colab-mcp": {
+        "command": "uvx",
+        "args": [
+          "--from",
+          "git+https://github.com/googlecolab/colab-mcp",
+          "colab-mcp",
+          "--mode",
+          "runtime",
+          "--accelerator",
+          "L4"
+        ],
+        "env": {
+          "UV_CACHE_DIR": "D:\\NFL AI\\cache\\uv",
+          "PIP_CACHE_DIR": "D:\\NFL AI\\cache\\pip",
+          "TEMP": "D:\\NFL AI\\cache\\temp",
+          "TMP": "D:\\NFL AI\\cache\\temp",
+          "TMPDIR": "D:\\NFL AI\\cache\\temp",
+          "NFL_PROJECT_ROOT": "D:\\NFL AI",
+          "NFL_CACHE_DIR": "D:\\NFL AI\\cache",
+          "PYTHONIOENCODING": "utf-8"
+        }
+      },
+      "colab-mcp-session-proxy": {
+        "command": "uvx",
+        "args": [
+          "--from",
+          "git+https://github.com/googlecolab/colab-mcp",
+          "colab-mcp",
+          "--mode",
+          "session-proxy"
+        ],
+        "env": {
+          "UV_CACHE_DIR": "D:\\NFL AI\\cache\\uv",
+          "TEMP": "D:\\NFL AI\\cache\\temp",
+          "TMP": "D:\\NFL AI\\cache\\temp",
+          "NFL_COLAB_WORK_DIR": "/content/drive/MyDrive/NFL_AI_V62_Offload",
+          "PYTHONIOENCODING": "utf-8"
+        },
+        "disabled": true
+      }
+    }
+  },
+  "colab_v62_offload_modes": {
+    "runtime_mode": {
+      "server_key": "colab-mcp",
+      "gpu_tiers": [
+        "T4",
+        "L4",
+        "A100"
+      ],
+      "use_case": "Headless ephemeral Linux GPU execution for Stage 1 (nflreadpy + UniVTG), Stage 2 (SAM2 + PnLCalib H(t)), Stage 3 (Practical-RIFE 0.55x), and Stage 4 (MDX-Net + WhisperX + beat_this) without keeping a browser tab open."
+    },
+    "session_proxy_mode": {
+      "server_key": "colab-mcp-session-proxy",
+      "gpu_tiers": [
+        "T4",
+        "L4",
+        "A100"
+      ],
+      "use_case": "Attaches Antigravity directly to an authenticated browser Colab session with Google Drive (/content/drive/MyDrive/NFL_AI_V62_Offload) already mounted for 3-hour broadcast raw MP4 streaming."
+    },
+    "dak_notebook_fallback": {
+      "command": "python \"D:\\NFL AI\\tools\\colab_offload_pack.py\" --v6-pack --episode-slug super_bowl_li --game-id 2016_21_NE_ATL --gpu-tier L4",
+      "notebook_output": "D:\\NFL AI\\cache\\colab_offload\\nfl_v62_sota_colab_offload.ipynb",
+      "runtime_payload_output": "D:\\NFL AI\\cache\\colab_offload\\colab_mcp_runtime_payload.json"
+    }
+  },
+  "agy_account_multi_channel_routing": {
+    "discovery_tool": "list_plugin_accounts",
+    "rule": "Before invoking sandboxed plugin CLIs or multi-channel YouTube staging, call list_plugin_accounts to inspect connected provider accounts. Always pass the account's canonical `name` (never the human-chosen label such as 'personal' or 'work') via the `AGY_ACCOUNT=<account_name>` command prefix.",
+    "channel_routing_examples": {
+      "vietnamese_longform_documentary_channel": {
+        "env_prefix": "AGY_ACCOUNT=nfl_vn_broadcast_main",
+        "deliverable": "D:\\NFL AI\\output\\super_bowl_li_1hour_doc.mp4",
+        "default_privacy": "unlisted",
+        "required_pre_gate": "D:\\NFL AI\\output\\youtube_monetization_report.json (12/12 PASS enforced by PreToolUse pre_tool_render_guard.py)"
+      },
+      "shorts_vertical_teaser_channel": {
+        "env_prefix": "AGY_ACCOUNT=nfl_vn_shorts_9x16",
+        "deliverable": "D:\\NFL AI\\output\\super_bowl_li_teaser_short_9x16.mp4",
+        "loudness_target_lufs": -15.5,
+        "default_privacy": "unlisted",
+        "required_pre_gate": "D:\\NFL AI\\output\\youtube_monetization_report.json (12/12 PASS)"
+      }
+    },
+    "powershell_prefix_example": "$env:TEMP='D:\\NFL AI\\cache\\temp'; $env:TMP='D:\\NFL AI\\cache\\temp'; AGY_ACCOUNT=<account_name_from_list_plugin_accounts> <plugin_cli_command>"
+  },
+  "headless_agy_cli_templates": {
+    "min_antigravity_version": "2.31.2",
+    "notes": "Antigravity 2.31.2+ guarantees clean non-interactive process exit for `agy -p` and `agentapi new-conversation` once the final planner turn completes.",
+    "stage_1_to_3_safe_draft_factory": "$env:TEMP=\"D:\\NFL AI\\cache\\temp\"; $env:TMP=\"D:\\NFL AI\\cache\\temp\"; agy -p \"Run workflow D:\\NFL AI\\tools\\workflows\\produce_episode_v62.py with Args={\\\"episode_slug\\\":\\\"super_bowl_li\\\",\\\"nflverse_game_id\\\":\\\"2016_21_NE_ATL\\\",\\\"chapters\\\":13,\\\"use_colab_offload\\\":false,\\\"approved_master_render\\\":false} and stop at [DRAFT_GATE_LOCKED].\"",
+    "stage_4_approved_nvenc_master_render": "$env:TEMP=\"D:\\NFL AI\\cache\\temp\"; $env:TMP=\"D:\\NFL AI\\cache\\temp\"; agy -p \"User approved output/remotion_draft_preview.html. Run workflow D:\\NFL AI\\tools\\workflows\\produce_episode_v62.py with Args={\\\"episode_slug\\\":\\\"super_bowl_li\\\",\\\"nflverse_game_id\\\":\\\"2016_21_NE_ATL\\\",\\\"chapters\\\":13,\\\"use_colab_offload\\\":false,\\\"approved_master_render\\\":true}.\"",
+    "colab_offload_pack_generator": "$env:TEMP=\"D:\\NFL AI\\cache\\temp\"; $env:TMP=\"D:\\NFL AI\\cache\\temp\"; python \"D:\\NFL AI\\tools\\colab_offload_pack.py\" --v6-pack --emit-mcp-payload --episode-slug super_bowl_li --game-id 2016_21_NE_ATL --colab-mode runtime --gpu-tier L4"
+  }
+}

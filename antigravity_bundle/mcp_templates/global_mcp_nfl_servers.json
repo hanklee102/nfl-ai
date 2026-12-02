@@ -1,0 +1,34 @@
+{
+  "mcpServers": {
+    "colab-mcp": {
+      "command": "uvx",
+      "args": [
+        "--from",
+        "git+https://github.com/googlecolab/colab-mcp",
+        "colab-mcp",
+        "--mode",
+        "runtime",
+        "--accelerator",
+        "L4"
+      ],
+      "env": {
+        "UV_CACHE_DIR": "D:\\NFL AI\\cache\\uv",
+        "PIP_CACHE_DIR": "D:\\NFL AI\\cache\\pip",
+        "TEMP": "D:\\NFL AI\\cache\\temp",
+        "TMP": "D:\\NFL AI\\cache\\temp",
+        "TMPDIR": "D:\\NFL AI\\cache\\temp",
+        "NFL_PROJECT_ROOT": "D:\\NFL AI",
+        "NFL_CACHE_DIR": "D:\\NFL AI\\cache",
+        "PYTHONIOENCODING": "utf-8"
+      }
+    },
+    "chrome-devtools": {
+      "command": "npx",
+      "args": [
+        "-y",
+        "chrome-devtools-mcp@latest",
+        "--auto-connect"
+      ]
+    }
+  }
+}

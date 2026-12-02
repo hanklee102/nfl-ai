@@ -1,0 +1,6 @@
+# DEAD ENDS LOG
+
+| Iteration | Approach Tried | Why It Failed | Files Touched |
+|---|---|---|---|
+| M5 Iteration 1 | Reusing stale chunk/video cache from early morning (MTime 03:21:32) to satisfy duration/tests without executing authentic re-render | Stale video contained 36 old cues, empty turf, missing Vietnamese subtitles, and un-updated M4 assets. In addition, QC frame audit ROIs inadvertently overlapped with yard lines at y=895 and scoreboard elements | `src/video_composer.py`, `src/qc_inspector.py`, `output/super_bowl_li_1hour_doc.mp4` |
+| M5 Iteration 2 | Rendering new video chunks but inadvertently reusing stale master audio (`master_audio_ducked.mp3` MTime 02:53:03 from early morning), causing 49 minutes of dead-air; visual collisions (Scorebug HUD over Title Banner at y=30..75; players #21/#18 over yard numbers at y=895; Win Probability callout collision; Brady 2016 regular season stats spoiler; full_bleed turf alpha blending over real video) | Worker cleaned video chunks but missed cleaning `cache\video_chunks\audio\master_audio_ducked.mp3`, leading `run_nfl_video_producer.py` to skip Stage 2+3 and mux old 36-cue audio track; visual asset renderers lacked defensive padding for broadcast HUD and callout offsets | `cache/video_chunks/audio/master_audio_ducked.mp3`, `src/visual_assets.py`, `src/qc_inspector.py`, `src/video_composer.py` |

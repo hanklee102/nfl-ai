@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="vi" style="background: transparent;">
+<head>
+  <meta charset="UTF-8" />
+  <title>NFL AI V7.5 Prime Vision Vector Glass HUD Stage</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 1920px;
+      height: 1080px;
+      overflow: hidden;
+      background: rgba(0, 0, 0, 0) !important;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: geometricPrecision;
+      font-family: Bahnschrift, 'Segoe UI', Arial, sans-serif;
+    }
+    #stage {
+      position: relative;
+      width: 1920px;
+      height: 1080px;
+      background: rgba(0, 0, 0, 0);
+    }
+    svg#prime-svg {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      z-index: 10;
+      overflow: hidden;
+      pointer-events: none;
+    }
+    canvas#hud-chrome {
+      position: absolute;
+      inset: 0;
+      width: 1920px;
+      height: 1080px;
+      z-index: 20;
+      background: rgba(0, 0, 0, 0);
+      pointer-events: none;
+    }
+    .tabular {
+      font-variant-numeric: tabular-nums;
+      font-feature-settings: "tnum" 1;
+    }
+  </style>
+</head>
+<body>
+  <div id="stage">
+    <svg id="prime-svg" width="1920" height="1080" viewBox="0 0 1920 1080" xmlns="http://www.w3.org/2000/svg">
+      <defs id="svg-defs">
+        <!-- Strict Y-Band Clip for 3-Beat Field Callouts (y = 92..878) -->
+        <clipPath id="field-stage-clip">
+          <rect x="0" y="92" width="1920" height="786" />
+        </clipPath>
+
+        <!-- Tight Broadcast Drop Shadow for Smoked Glass Cards -->
+        <filter id="glass-shadow" x="-12%" y="-14%" width="124%" height="132%">
+          <feDropShadow dx="0" dy="3" stdDeviation="4.5" flood-color="#000000" flood-opacity="0.58" />
+        </filter>
+        <filter id="neon-glow" x="-30%" y="-30%" width="160%" height="160%">
+          <feDropShadow dx="0" dy="0" stdDeviation="2.6" flood-color="#22D3EE" flood-opacity="0.65" />
+        </filter>
+
+        <!-- Smoked Glass Chassis Gradients -->
+        <linearGradient id="glass-ne" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#071E36" stop-opacity="0.92" />
+          <stop offset="55%" stop-color="#041222" stop-opacity="0.94" />
+          <stop offset="100%" stop-color="#020A14" stop-opacity="0.96" />
+        </linearGradient>
+
+        <linearGradient id="glass-atl" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#280B14" stop-opacity="0.92" />
+          <stop offset="55%" stop-color="#17060C" stop-opacity="0.94" />
+          <stop offset="100%" stop-color="#0C0307" stop-opacity="0.96" />
+        </linearGradient>
+
+        <linearGradient id="glass-amber" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#291607" stop-opacity="0.92" />
+          <stop offset="55%" stop-color="#180C04" stop-opacity="0.94" />
+          <stop offset="100%" stop-color="#0E0702" stop-opacity="0.96" />
+        </linearGradient>
+
+        <linearGradient id="glass-whiff" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#450A14" stop-opacity="0.95" />
+          <stop offset="100%" stop-color="#1E0409" stop-opacity="0.97" />
+        </linearGradient>
+
+        <linearGradient id="glass-impact" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#2F1806" stop-opacity="0.95" />
+          <stop offset="52%" stop-color="#1C0C07" stop-opacity="0.96" />
+          <stop offset="100%" stop-color="#0D0609" stop-opacity="0.97" />
+        </linearGradient>
+
+        <linearGradient id="sheen-top" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.11" />
+          <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.0" />
+        </linearGradient>
+
+        <linearGradient id="speed-bar-grad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#0EA5E9" />
+          <stop offset="55%" stop-color="#10B981" />
+          <stop offset="100%" stop-color="#6EE7B7" />
+        </linearGradient>
+
+        <linearGradient id="whiff-badge-grad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#DC2626" />
+          <stop offset="100%" stop-color="#991B1B" />
+        </linearGradient>
+
+        <linearGradient id="gold-flare-grad" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0%" stop-color="#FDE047" />
+          <stop offset="50%" stop-color="#F59E0B" />
+          <stop offset="100%" stop-color="#D97706" />
+        </linearGradient>
+      </defs>
+
+      <g id="field-root" clip-path="url(#field-stage-clip)">
+        <g id="layer-leaders"></g>
+        <g id="layer-reticles"></g>
+        <g id="layer-cards"></g>
+      </g>
+    </svg>
+
+    <canvas id="hud-chrome" width="1920" height="1080"></canvas>
+  </div>
+
+  <script>
+    const SVG_NS = "http://www.w3.org/2000/svg";
+    const XLINK_NS = "http://www.w3.org/1999/xlink";
+    const svgDefs = document.getElementById("svg-defs");
+    const layerLeaders = document.getElementById("layer-leaders");
+    const layerReticles = document.getElementById("layer-reticles");
+    const layerCards = document.getElementById("layer-cards");
+    const canvas = document.getElementById("hud-chrome");
+    const ctx = canvas.getContext("2d", { alpha: true, willReadFrequently: false });
+
+    let PLAYER_AVATARS = {};
+    let clipCounter = 0;
+
+    window.setPlayerAvatars = function(avatarMap) {
+      PLAYER_AVATARS = avatarMap || {};
+      return Object.keys(PLAYER_AVATARS).length;
+    };
+
+    function clamp01(x) {
+      return x < 0 ? 0 : (x > 1 ? 1 : x);
+    }
+    function easeOutExpo(x) {
+      const t = clamp01(x);
+      return t === 1 ? 1 : 1 - Math.pow(2, -10 * t);
+    }
+    function springCurve(x, damping = 9.0, freq = 15.0) {
+      if (x <= 0) return 0;
+      if (x >= 1.5) return 1;
+      return 1 - Math.exp(-damping * x) * Math.cos(freq * x);
+    }
+    function lerp(a, b, t) {
+      return a + (b - a) * t;
+    }
+
+    function svgEl(tag, attrs = {}, text = null) {
+      const el = document.createElementNS(SVG_NS, tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        if (v !== null && v !== undefined) {
+          el.setAttribute(k, String(v));
+        }
+      }
+      if (text !== null && text !== undefined) {
+        el.textContent = String(text);
+      }
+      return el;
+    }
+
+    function clearGroup(g) {
+      while (g.firstChild) g.removeChild(g.firstChild);
+    }
+
+    // Remove dynamic avatar clipPaths created on previous frame
+    function resetDynamicClips() {
+      const old = svgDefs.querySelectorAll(".dyn-clip");
+      for (let i = 0; i < old.length; i++) {
+        svgDefs.removeChild(old[i]);
+      }
+      clipCounter = 0;
+    }
+
+    // Closest anchor point on a rounded pill [px, py, pw, ph] toward target (tx, ty)
+    function closestBoxAnchor(px, py, pw, ph, tx, ty) {
+      const cx = px + pw * 0.5;
+      const cy = py + ph * 0.5;
+      const dx = tx - cx;
+      const dy = ty - cy;
+      if (Math.abs(dx) < 1e-3 && Math.abs(dy) < 1e-3) {
+        return { x: cx, y: py + ph };
+      }
+      const hw = pw * 0.5 - 4;
+      const hh = ph * 0.5 - 4;
+      const scaleX = hw / Math.max(Math.abs(dx), 1e-4);
+      const scaleY = hh / Math.max(Math.abs(dy), 1e-4);
+      const s = Math.min(scaleX, scaleY);
+      return { x: cx + dx * s, y: cy + dy * s };
+    }
+
+    // Draw a hair-thin tapered SVG leader line from pill socket (ax, ay) to shoulder (tx, ty)
+    function appendTaperedLeader(parent, ax, ay, tx, ty, colorHex, alpha = 0.88) {
+      const dx = tx - ax;
+      const dy = ty - ay;
+      const dist = Math.hypot(dx, dy);
+      if (dist < 10) return;
+
+      const nx = -dy / dist;
+      const ny = dx / dist;
+      const wStart = 1.45; // total 2.9px at pill socket
+      const wEnd = 0.34;   // total 0.68px razor tip at shoulder
+
+      // Slight smooth curve midpoint for Prime Vision broadcast elegance
+      const mx = (ax + tx) * 0.5;
+      const my = (ay + ty) * 0.5;
+
+      const p1x = (ax + nx * wStart).toFixed(2);
+      const p1y = (ay + ny * wStart).toFixed(2);
+      const p2x = (tx + nx * wEnd).toFixed(2);
+      const p2y = (ty + ny * wEnd).toFixed(2);
+      const p3x = (tx - nx * wEnd).toFixed(2);
+      const p3y = (ty - ny * wEnd).toFixed(2);
+      const p4x = (ax - nx * wStart).toFixed(2);
+      const p4y = (ay - ny * wStart).toFixed(2);
+
+      const g = svgEl("g", { opacity: alpha.toFixed(3) });
+      // Subtle dark backing stroke for contrast over bright white jersey numbers/yardlines
+      g.appendChild(svgEl("line", {
+        x1: ax.toFixed(2), y1: ay.toFixed(2),
+        x2: tx.toFixed(2), y2: ty.toFixed(2),
+        stroke: "rgba(2, 8, 16, 0.55)",
+        "stroke-width": "3.4",
+        "stroke-linecap": "round"
+      }));
+      g.appendChild(svgEl("polygon", {
+        points: `${p1x},${p1y} ${p2x},${p2y} ${p3x},${p3y} ${p4x},${p4y}`,
+        fill: colorHex
+      }));
+      // Shoulder micro-node ring + core dot
+      g.appendChild(svgEl("circle", {
+        cx: tx.toFixed(2), cy: ty.toFixed(2), r: "5.8",
+        fill: "rgba(4, 12, 20, 0.45)",
+        stroke: colorHex,
+        "stroke-width": "1.25"
+      }));
+      g.appendChild(svgEl("circle", {
+        cx: tx.toFixed(2), cy: ty.toFixed(2), r: "2.3",
+        fill: "#FFFFFF"
+      }));
+      parent.appendChild(g);
+    }
+
+    // Draw Beat-2 45-degree chamfered SVG callout line + precision Prime Vision target reticle
+    function appendChamferCallout(leaderGroup, reticleGroup, sx, sy, tx, ty, colorHex, t, alpha = 0.72) {
+      const dx = tx - sx;
+      const dy = ty - sy;
+      if (Math.hypot(dx, dy) < 12) return;
+
+      // Clean broadcast 2-segment chamfer elbow: vertical drop then clean angle to target
+      const dropY = Math.min(Math.max(22, Math.abs(dy) * 0.22), 46);
+      const ex = sx;
+      const ey = sy + dropY;
+      const dPath = `M ${sx.toFixed(1)} ${sy.toFixed(1)} L ${ex.toFixed(1)} ${ey.toFixed(1)} L ${tx.toFixed(1)} ${ty.toFixed(1)}`;
+
+      const lg = svgEl("g", { opacity: alpha.toFixed(3) });
+      // Dark micro-halo for crisp legibility over bright grass/lines
+      lg.appendChild(svgEl("path", {
+        d: dPath,
+        fill: "none",
+        stroke: "rgba(2, 8, 16, 0.50)",
+        "stroke-width": "2.9",
+        "stroke-linejoin": "round",
+        "stroke-linecap": "round"
+      }));
+      // Razor-thin base vector hairline
+      lg.appendChild(svgEl("path", {
+        d: dPath,
+        fill: "none",
+        stroke: colorHex,
+        "stroke-width": "1.3",
+        "stroke-linejoin": "round",
+        "stroke-linecap": "round"
+      }));
+      // Animated telemetry flow dashes along the hairline
+      const dashOffset = (-t * 48.0).toFixed(1);
+      lg.appendChild(svgEl("path", {
+        d: dPath,
+        fill: "none",
+        stroke: "#FFFFFF",
+        "stroke-opacity": "0.65",
+        "stroke-width": "1.4",
+        "stroke-dasharray": "7 18",
+        "stroke-dashoffset": dashOffset,
+        "stroke-linejoin": "round",
+        "stroke-linecap": "round"
+      }));
+      // Card socket origin dot
+      lg.appendChild(svgEl("circle", {
+        cx: sx.toFixed(1), cy: sy.toFixed(1), r: "3.2",
+        fill: colorHex
+      }));
+      leaderGroup.appendChild(lg);
+
+      // Precision Target Reticle at (tx, ty)
+      const rg = svgEl("g", {
+        transform: `translate(${tx.toFixed(2)}, ${ty.toFixed(2)})`,
+        opacity: clamp01(alpha * 1.18).toFixed(3)
+      });
+      const rotDeg = (t * 28.0) % 360;
+      rg.appendChild(svgEl("circle", {
+        cx: "0", cy: "0", r: "11.5",
+        fill: "rgba(3, 10, 18, 0.28)",
+        stroke: colorHex,
+        "stroke-width": "1.35",
+        "stroke-dasharray": "11 7",
+        transform: `rotate(${rotDeg.toFixed(1)})`
+      }));
+      // 4 crisp corner ticks
+      const ticks = "M -15 0 L -11 0 M 11 0 L 15 0 M 0 -15 L 0 -11 M 0 11 L 0 15";
+      rg.appendChild(svgEl("path", {
+        d: ticks,
+        stroke: "#FFFFFF",
+        "stroke-opacity": "0.85",
+        "stroke-width": "1.2",
+        "stroke-linecap": "round"
+      }));
+      rg.appendChild(svgEl("circle", {
+        cx: "0", cy: "0", r: "2.4",
+        fill: "#FFFFFF"
+      }));
+      reticleGroup.appendChild(rg);
+    }
+
+    // Render Crisp Circular Player Portrait Avatar (with clean team vector fallback ONLY if image missing)
+    function appendPlayerAvatar(parent, cx, cy, radius, playerKey, jersey, team, ringColorHex) {
+      clipCounter += 1;
+      const clipId = `av-clip-${clipCounter}`;
+      const cp = svgEl("clipPath", { id: clipId, class: "dyn-clip" });
+      cp.appendChild(svgEl("circle", { cx: cx.toFixed(2), cy: cy.toFixed(2), r: radius.toFixed(2) }));
+      svgDefs.appendChild(cp);
+
+      // Outer subtle glow ring
+      parent.appendChild(svgEl("circle", {
+        cx: cx.toFixed(2), cy: cy.toFixed(2), r: (radius + 2.2).toFixed(2),
+        fill: team === "NE" ? "#061B33" : "#2A0912",
+        stroke: ringColorHex,
+        "stroke-width": "1.9"
+      }));
+
+      const dataUri = PLAYER_AVATARS[playerKey];
+      if (dataUri) {
+        const img = svgEl("image", {
+          x: (cx - radius).toFixed(2),
+          y: (cy - radius).toFixed(2),
+          width: (radius * 2).toFixed(2),
+          height: (radius * 2).toFixed(2),
+          preserveAspectRatio: "xMidYMid slice",
+          "clip-path": `url(#${clipId})`
+        });
+        img.setAttribute("href", dataUri);
+        img.setAttributeNS(XLINK_NS, "xlink:href", dataUri);
+        parent.appendChild(img);
+      } else {
+        // Clean team-colored vector jersey badge fallback ONLY if image missing
+        const fb = svgEl("g", { "clip-path": `url(#${clipId})` });
+        fb.appendChild(svgEl("circle", {
+          cx: cx.toFixed(2), cy: cy.toFixed(2), r: radius.toFixed(2),
+          fill: team === "NE" ? "#002244" : "#A71930"
+        }));
+        fb.appendChild(svgEl("text", {
+          x: cx.toFixed(2), y: (cy + radius * 0.28).toFixed(2),
+          "text-anchor": "middle",
+          fill: "#FFFFFF",
+          "font-size": (radius * 0.82).toFixed(1),
+          "font-weight": "800",
+          "font-family": "Bahnschrift, 'Segoe UI', sans-serif"
+        }, `#${jersey}`));
+        parent.appendChild(fb);
+      }
+
+      // Inner crisp glass specular rim
+      parent.appendChild(svgEl("circle", {
+        cx: cx.toFixed(2), cy: cy.toFixed(2), r: (radius - 0.5).toFixed(2),
+        fill: "none",
+        stroke: "rgba(255,255,255,0.28)",
+        "stroke-width": "1.0"
+      }));
+
+      // Micro Jersey Number Pill at bottom-right of avatar
+      const jw = jersey.length > 1 ? 26 : 22;
+      const jh = 15.5;
+      const jx = cx + radius * 0.68 - jw * 0.5;
+      const jy = cy + radius * 0.72 - jh * 0.5;
+      parent.appendChild(svgEl("rect", {
+        x: jx.toFixed(2), y: jy.toFixed(2),
+        width: jw, height: jh, rx: "4.5",
+        fill: team === "NE" ? "#04162B" : "#4A0915",
+        stroke: ringColorHex,
+        "stroke-width": "1.15"
+      }));
+      parent.appendChild(svgEl("text", {
+        x: (jx + jw * 0.5).toFixed(2),
+        y: (jy + 11.4).toFixed(2),
+        "text-anchor": "middle",
+        fill: "#FFFFFF",
+        "font-size": "10.5",
+        "font-weight": "800",
+        "font-family": "Bahnschrift, 'Segoe UI', sans-serif"
+      }, `#${jersey}`));
+    }
+
+    // Build Smoked Glass Base Chassis inside a group
+    function appendSmokedGlassChassis(g, x, y, w, h, rx, gradId, borderHex, stripeHex) {
+      const mainRect = svgEl("rect", {
+        x: x.toFixed(2), y: y.toFixed(2),
+        width: w.toFixed(2), height: h.toFixed(2),
+        rx: rx,
+        fill: `url(#${gradId})`,
+        filter: "url(#glass-shadow)"
+      });
+      g.appendChild(mainRect);
+
+      // Top glass specular sheen
+      g.appendChild(svgEl("rect", {
+        x: (x + 2).toFixed(2), y: (y + 1.5).toFixed(2),
+        width: (w - 4).toFixed(2), height: (h * 0.44).toFixed(2),
+        rx: Math.max(4, rx - 2),
+        fill: "url(#sheen-top)"
+      }));
+
+      // Left vertical team/telemetry accent bar
+      g.appendChild(svgEl("rect", {
+        x: (x + 1.5).toFixed(2), y: (y + 8).toFixed(2),
+        width: "4.2", height: (h - 16).toFixed(2),
+        rx: "2.1",
+        fill: stripeHex
+      }));
+
+      // Outer razor-crisp border
+      g.appendChild(svgEl("rect", {
+        x: (x + 0.6).toFixed(2), y: (y + 0.6).toFixed(2),
+        width: (w - 1.2).toFixed(2), height: (h - 1.2).toFixed(2),
+        rx: rx,
+        fill: "none",
+        stroke: borderHex,
+        "stroke-width": "1.35"
+      }));
+    }
+
+    // =========================================================================
+    // BEAT 1: LIVE 3D-TRACKED PRIME VISION PLAYER PILLS (Frames 0..134)
+    // =========================================================================
+    function renderBeat1(b1, t) {
+      if (!b1 || !b1.visible || b1.alpha <= 0.01) return;
+      const pills = b1.pills || [];
+      for (let i = 0; i < pills.length; i++) {
+        const p = pills[i];
+        const pAlpha = clamp01(b1.alpha * (p.alpha ?? 1.0));
+        if (pAlpha <= 0.01) continue;
+
+        const px = p.x;
+        const py = p.y;
+        const pw = p.w;
+        const ph = p.h;
+        const sock = closestBoxAnchor(px, py, pw, ph, p.target_x, p.target_y);
+
+        let gradId = "glass-ne";
+        let borderHex = "rgba(34, 211, 238, 0.78)";
+        let stripeHex = "#22D3EE";
+        let ringHex = "#22D3EE";
+        let leaderHex = "#22D3EE";
+
+        if (p.id === "freeman_24") {
+          if (p.whiffed) {
+            const pulse = 0.72 + 0.28 * Math.sin(t * 18.0);
+            gradId = "glass-whiff";
+            borderHex = `rgba(248, 113, 113, ${pulse.toFixed(2)})`;
+            stripeHex = "#EF4444";
+            ringHex = "#F87171";
+            leaderHex = "#F87171";
+          } else {
+            gradId = "glass-amber";
+            borderHex = "rgba(251, 191, 36, 0.72)";
+            stripeHex = "#F59E0B";
+            ringHex = "#FBBF24";
+            leaderHex = "#FBBF24";
+          }
+        } else if (p.id === "ryan_2") {
+          gradId = "glass-atl";
+          const urg = clamp01(1.0 - (p.timer_sec - 0.35) / 1.53);
+          borderHex = urg > 0.65 ? "rgba(248, 113, 113, 0.84)" : "rgba(226, 232, 240, 0.55)";
+          stripeHex = urg > 0.65 ? "#EF4444" : "#F43F5E";
+          ringHex = urg > 0.65 ? "#F87171" : "#E2E8F0";
+          leaderHex = urg > 0.65 ? "#F87171" : "#FDA4AF";
+        }
+
+        appendTaperedLeader(layerLeaders, sock.x, sock.y, p.target_x, p.target_y, leaderHex, pAlpha * 0.88);
+
+        const cg = svgEl("g", { opacity: pAlpha.toFixed(3) });
+        appendSmokedGlassChassis(cg, px, py, pw, ph, 14, gradId, borderHex, stripeHex);
+        appendPlayerAvatar(cg, px + 39, py + ph * 0.5, 24.5, p.avatar_key, p.jersey, p.team, ringHex);
+
+        const tx0 = px + 74;
+        const innerW = pw - 86;
+
+        if (p.id === "hightower_54") {
+          // Row 1: Name + Live Rolling Speed Counter (14.6 -> 22.4 MPH)
+          cg.appendChild(svgEl("text", {
+            x: tx0.toFixed(1), y: (py + 24).toFixed(1),
+            fill: "#F8FAFC", "font-size": "15.5", "font-weight": "800"
+          }, "D. HIGHTOWER"));
+          cg.appendChild(svgEl("text", {
+            x: (px + pw - 12).toFixed(1), y: (py + 24.5).toFixed(1),
+            "text-anchor": "end",
+            fill: "#22D3EE", "font-size": "17.5", "font-weight": "800",
+            class: "tabular"
+          }, `${p.speed_mph.toFixed(1)} MPH`));
+
+          // Row 2: Tactical Role
+          cg.appendChild(svgEl("text", {
+            x: tx0.toFixed(1), y: (py + 41).toFixed(1),
+            fill: "#6EE7B7", "font-size": "11.2", "font-weight": "700",
+            "letter-spacing": "0.6"
+          }, "EDGE BLITZ • B-GAP"));
+          cg.appendChild(svgEl("text", {
+            x: (px + pw - 12).toFixed(1), y: (py + 41).toFixed(1),
+            "text-anchor": "end",
+            fill: "#94A3B8", "font-size": "10.5", "font-weight": "700"
+          }, "VEL GAUGE"));
+
+          // Row 3: Mini Velocity Gauge Bar
+          const gy = py + 50;
+          const gh = 8;
+          cg.appendChild(svgEl("rect", {
+            x: tx0.toFixed(1), y: gy.toFixed(1),
+            width: innerW.toFixed(1), height: gh, rx: "4",
+            fill: "rgba(15, 23, 42, 0.88)",
+            stroke: "rgba(56, 189, 248, 0.28)", "stroke-width": "0.9"
+          }));
+          const fillRatio = clamp01((p.speed_mph - 11.5) / (22.8 - 11.5));
+          const fw = Math.max(12, innerW * fillRatio);
+          cg.appendChild(svgEl("rect", {
+            x: tx0.toFixed(1), y: gy.toFixed(1),
+            width: fw.toFixed(1), height: gh, rx: "4",
+            fill: "url(#speed-bar-grad)"
+          }));
+          // Tick marks across velocity gauge
+          for (let k = 1; k <= 5; k++) {
+            const kx = tx0 + (innerW * k) / 6.0;
+            cg.appendChild(svgEl("line", {
+              x1: kx.toFixed(1), y1: gy.toFixed(1),
+              x2: kx.toFixed(1), y2: (gy + gh).toFixed(1),
+              stroke: "rgba(2, 8, 18, 0.65)", "stroke-width": "1.1"
+            }));
+          }
+        } else if (p.id === "freeman_24") {
+          cg.appendChild(svgEl("text", {
+            x: tx0.toFixed(1), y: (py + 24).toFixed(1),
+            fill: "#F8FAFC", "font-size": "15.5", "font-weight": "800"
+          }, "D. FREEMAN"));
+          cg.appendChild(svgEl("text", {
+            x: (px + pw - 12).toFixed(1), y: (py + 23.5).toFixed(1),
+            "text-anchor": "end",
+            fill: p.whiffed ? "#FCA5A5" : "#FDBA74",
+            "font-size": "11.5", "font-weight": "700"
+          }, p.whiffed ? "0.0s CONTACT" : "RB • ATL"));
+
+          const by = py + 34;
+          const bh = 25;
+          if (!p.whiffed) {
+            cg.appendChild(svgEl("rect", {
+              x: tx0.toFixed(1), y: by.toFixed(1),
+              width: innerW.toFixed(1), height: bh, rx: "6",
+              fill: "rgba(245, 158, 11, 0.20)",
+              stroke: "rgba(251, 191, 36, 0.58)", "stroke-width": "1.1"
+            }));
+            cg.appendChild(svgEl("text", {
+              x: (tx0 + innerW * 0.5).toFixed(1), y: (by + 16.8).toFixed(1),
+              "text-anchor": "middle",
+              fill: "#FDE68A", "font-size": "12.2", "font-weight": "800",
+              "letter-spacing": "0.4"
+            }, "CHIP-BLOCK ASSIGNMENT"));
+          } else {
+            cg.appendChild(svgEl("rect", {
+              x: tx0.toFixed(1), y: by.toFixed(1),
+              width: innerW.toFixed(1), height: bh, rx: "6",
+              fill: "url(#whiff-badge-grad)",
+              stroke: "#FCA5A5", "stroke-width": "1.25"
+            }));
+            cg.appendChild(svgEl("text", {
+              x: (tx0 + innerW * 0.5).toFixed(1), y: (by + 17.0).toFixed(1),
+              "text-anchor": "middle",
+              fill: "#FFFFFF", "font-size": "13.2", "font-weight": "800",
+              "letter-spacing": "0.6"
+            }, "✕ WHIFFED CHIP"));
+          }
+        } else if (p.id === "ryan_2") {
+          const timerRatio = clamp01(p.timer_sec / 1.88);
+          const timerCol = p.timer_sec < 0.75 ? "#F87171" : (p.timer_sec < 1.25 ? "#FBBF24" : "#E2E8F0");
+          cg.appendChild(svgEl("text", {
+            x: tx0.toFixed(1), y: (py + 24).toFixed(1),
+            fill: "#F8FAFC", "font-size": "15.5", "font-weight": "800"
+          }, "M. RYAN"));
+          cg.appendChild(svgEl("text", {
+            x: (px + pw - 12).toFixed(1), y: (py + 24.5).toFixed(1),
+            "text-anchor": "end",
+            fill: timerCol, "font-size": "17.0", "font-weight": "800",
+            class: "tabular"
+          }, `${p.timer_sec.toFixed(2)}s`));
+
+          cg.appendChild(svgEl("text", {
+            x: tx0.toFixed(1), y: (py + 41).toFixed(1),
+            fill: "#FDA4AF", "font-size": "11.2", "font-weight": "700",
+            "letter-spacing": "0.5"
+          }, "POCKET TIMER • BLIND SIDE"));
+
+          const gy = py + 50;
+          const gh = 8;
+          cg.appendChild(svgEl("rect", {
+            x: tx0.toFixed(1), y: gy.toFixed(1),
+            width: innerW.toFixed(1), height: gh, rx: "4",
+            fill: "rgba(15, 23, 42, 0.88)",
+            stroke: "rgba(248, 113, 113, 0.28)", "stroke-width": "0.9"
+          }));
+          const barW = Math.max(10, innerW * timerRatio);
+          cg.appendChild(svgEl("rect", {
+            x: tx0.toFixed(1), y: gy.toFixed(1),
+            width: barW.toFixed(1), height: gh, rx: "4",
+            fill: timerCol
+          }));
+        }
+
+        layerCards.appendChild(cg);
+      }
+    }
+
+    // =========================================================================
+    // BEAT 2: FREEZE-PARALLAX ROMOVISION / PRIME TACTICAL GLASS HUD (135..299)
+    // =========================================================================
+    function renderBeat2(b2, t) {
+      if (!b2 || !b2.visible || b2.alpha <= 0.01) return;
+      const cards = b2.cards || [];
+      for (let i = 0; i < cards.length; i++) {
+        const c = cards[i];
+        const cAlpha = clamp01(b2.alpha * (c.alpha ?? 1.0));
+        if (cAlpha <= 0.01) continue;
+
+        const slideY = (1.0 - easeOutExpo(c.enter_progress ?? 1.0)) * -14.0;
+        const cx = c.x;
+        const cy = c.y + slideY;
+        const cw = c.w;
+        const ch = c.h;
+
+        let gradId = "glass-ne";
+        let borderHex = "rgba(34, 211, 238, 0.80)";
+        let stripeHex = "#22D3EE";
+        let ringHex = "#22D3EE";
+        let metricHex = "#22D3EE";
+        let lineHex = "#22D3EE";
+
+        if (c.card_type === "whiff") {
+          const pingBoost = c.ping_pulse || 0.0;
+          gradId = pingBoost > 0.15 ? "glass-whiff" : "glass-atl";
+          borderHex = pingBoost > 0.15 ? "rgba(252, 165, 165, 0.96)" : "rgba(248, 113, 113, 0.80)";
+          stripeHex = "#EF4444";
+          ringHex = "#F87171";
+          metricHex = "#FCA5A5";
+          lineHex = "#F87171";
+        } else if (c.card_type === "epa") {
+          gradId = "glass-impact";
+          borderHex = "rgba(251, 191, 36, 0.84)";
+          stripeHex = "#F59E0B";
+          ringHex = "#FBBF24";
+          metricHex = "#FDE047";
+          lineHex = "#FBBF24";
+        }
+
+        // Socket at bottom of peripheral card aligned smoothly toward target X
+        const sockX = Math.max(cx + 48, Math.min(cx + cw - 48, lerp(cx + cw * 0.5, c.target_x, 0.35)));
+        const sockY = cy + ch;
+        appendChamferCallout(layerLeaders, layerReticles, sockX, sockY, c.target_x, c.target_y, lineHex, t, cAlpha * 0.72);
+
+        const cg = svgEl("g", { opacity: cAlpha.toFixed(3) });
+        appendSmokedGlassChassis(cg, cx, cy, cw, ch, 14, gradId, borderHex, stripeHex);
+        appendPlayerAvatar(cg, cx + 48, cy + ch * 0.5, 30.0, c.avatar_key, c.jersey, c.team, ringHex);
+
+        const tx = cx + 94;
+        // Kicker Label
+        cg.appendChild(svgEl("text", {
+          x: tx.toFixed(1), y: (cy + 25).toFixed(1),
+          fill: "#94A3B8", "font-size": "12.0", "font-weight": "700",
+          "letter-spacing": "1.2"
+        }, c.kicker));
+
+        // Right Corner Micro Status Pill
+        if (c.tag_text) {
+          const tw = c.tag_text.length * 7.6 + 20;
+          const tagX = cx + cw - tw - 14;
+          const tagY = cy + 11;
+          cg.appendChild(svgEl("rect", {
+            x: tagX.toFixed(1), y: tagY.toFixed(1),
+            width: tw.toFixed(1), height: "22", rx: "6",
+            fill: c.card_type === "whiff" ? "url(#whiff-badge-grad)" : "rgba(15, 23, 42, 0.78)",
+            stroke: borderHex, "stroke-width": "1.0"
+          }));
+          cg.appendChild(svgEl("text", {
+            x: (tagX + tw * 0.5).toFixed(1), y: (tagY + 15.0).toFixed(1),
+            "text-anchor": "middle",
+            fill: "#FFFFFF", "font-size": "11.2", "font-weight": "800",
+            "letter-spacing": "0.5"
+          }, c.tag_text));
+        }
+
+        // Hero Metric Value
+        cg.appendChild(svgEl("text", {
+          x: tx.toFixed(1), y: (cy + 63).toFixed(1),
+          fill: metricHex, "font-size": "32.5", "font-weight": "800",
+          class: "tabular"
+        }, c.hero_metric));
+
+        // Sub-caption
+        cg.appendChild(svgEl("text", {
+          x: tx.toFixed(1), y: (cy + 86).toFixed(1),
+          fill: "#E2E8F0", "font-size": "13.6", "font-weight": "700"
+        }, c.subtitle));
+
+        layerCards.appendChild(cg);
+      }
+    }
+
+    // =========================================================================
+    // BEAT 3: 1.62x PUNCH-IN RETICLE, IMPACT PILL & #97 BRANCH RECOVERY (300..449)
+    // =========================================================================
+    function renderBeat3(b3, t) {
+      if (!b3 || !b3.visible) return;
+
+      // 3A. Frames 300..335: Minimal Razor-Thin Blind-Side Target Lock Reticle
+      if (b3.reticle && b3.reticle.alpha > 0.01) {
+        const rt = b3.reticle;
+        const rAlpha = clamp01(rt.alpha);
+        const rx = rt.arm_x;
+        const ry = rt.arm_y;
+        const rad = rt.radius;
+
+        // Peripheral compact header tag in upper-left/right safe zone + hairline
+        const bx = rt.tag_x;
+        const by = rt.tag_y;
+        const bw = rt.tag_w;
+        const bh = rt.tag_h;
+        const sock = closestBoxAnchor(bx, by, bw, bh, rx, ry);
+
+        const lg = svgEl("g", { opacity: (rAlpha * 0.65).toFixed(3) });
+        lg.appendChild(svgEl("line", {
+          x1: sock.x.toFixed(1), y1: sock.y.toFixed(1),
+          x2: rx.toFixed(1), y2: ry.toFixed(1),
+          stroke: "#F59E0B", "stroke-width": "1.2",
+          "stroke-dasharray": "5 5"
+        }));
+        layerLeaders.appendChild(lg);
+
+        const rg = svgEl("g", {
+          transform: `translate(${rx.toFixed(2)}, ${ry.toFixed(2)})`,
+          opacity: rAlpha.toFixed(3)
+        });
+        const spin = (t * 55.0) % 360;
+        rg.appendChild(svgEl("circle", {
+          cx: "0", cy: "0", r: rad.toFixed(1),
+          fill: "none",
+          stroke: "#FBBF24",
+          "stroke-width": "1.45",
+          "stroke-dasharray": `${(rad * 0.95).toFixed(1)} ${(rad * 0.62).toFixed(1)}`,
+          transform: `rotate(${spin.toFixed(1)})`
+        }));
+        rg.appendChild(svgEl("circle", {
+          cx: "0", cy: "0", r: (rad * 0.56).toFixed(1),
+          fill: "none",
+          stroke: "#EF4444",
+          "stroke-width": "1.15"
+        }));
+        const cLen = rad + 6;
+        const cIn = rad - 3;
+        rg.appendChild(svgEl("path", {
+          d: `M ${-cLen} 0 L ${-cIn} 0 M ${cIn} 0 L ${cLen} 0 M 0 ${-cLen} L 0 ${-cIn} M 0 ${cIn} L 0 ${cLen}`,
+          stroke: "#FEF08A", "stroke-width": "1.35", "stroke-linecap": "round"
+        }));
+        rg.appendChild(svgEl("circle", { cx: "0", cy: "0", r: "2.2", fill: "#FEF08A" }));
+        layerReticles.appendChild(rg);
+
+        const tg = svgEl("g", { opacity: rAlpha.toFixed(3) });
+        appendSmokedGlassChassis(tg, bx, by, bw, bh, 11, "glass-amber", "rgba(251, 191, 36, 0.80)", "#F59E0B");
+        tg.appendChild(svgEl("text", {
+          x: (bx + 18).toFixed(1), y: (by + 25).toFixed(1),
+          fill: "#FEF08A", "font-size": "14.5", "font-weight": "800",
+          "letter-spacing": "0.6"
+        }, "◎ BLIND-SIDE TARGET LOCK"));
+        tg.appendChild(svgEl("text", {
+          x: (bx + bw - 16).toFixed(1), y: (by + 24.5).toFixed(1),
+          "text-anchor": "end",
+          fill: "#FCA5A5", "font-size": "12.5", "font-weight": "800",
+          class: "tabular"
+        }, rt.zoom_label));
+        layerCards.appendChild(tg);
+      }
+
+      // 3B. Frames 336..374: Sleek Broadcast Impact Pill (⚡ STRIP-SACK! • BALL LOOSE)
+      if (b3.impact_pill && b3.impact_pill.alpha > 0.01) {
+        const imp = b3.impact_pill;
+        const iAlpha = clamp01(imp.alpha);
+        const pop = springCurve(imp.elapsed * 1.6, 8.5, 16.0);
+        const ix = imp.x + (1.0 - pop) * 18.0;
+        const iy = imp.y;
+        const iw = imp.w;
+        const ih = imp.h;
+
+        const ig = svgEl("g", { opacity: iAlpha.toFixed(3) });
+        appendSmokedGlassChassis(ig, ix, iy, iw, ih, 15, "glass-impact", "rgba(253, 224, 71, 0.92)", "#FBBF24");
+        appendPlayerAvatar(ig, ix + 46, iy + ih * 0.5, 29.0, "donta_hightower", "54", "NE", "#FDE047");
+
+        const tx = ix + 90;
+        // Custom vector high-voltage bolt + headline (zero OS emoji glyphs!)
+        const boltG = svgEl("g", { transform: `translate(${(tx + 9).toFixed(1)}, ${(iy + 27).toFixed(1)})` });
+        boltG.appendChild(svgEl("polygon", {
+          points: "2,-10 -6.5,1 -0.8,1 -2.8,10 6.5,-1.2 0.8,-1.2",
+          fill: "#FDE047",
+          stroke: "#FEF9C3",
+          "stroke-width": "0.6"
+        }));
+        ig.appendChild(boltG);
+
+        ig.appendChild(svgEl("text", {
+          x: (tx + 23).toFixed(1), y: (iy + 35).toFixed(1),
+          fill: "#FEF08A", "font-size": "22.5", "font-weight": "800",
+          "letter-spacing": "0.4"
+        }, "STRIP-SACK! • BALL LOOSE"));
+
+        // Sub-metrics pill strip
+        ig.appendChild(svgEl("rect", {
+          x: tx.toFixed(1), y: (iy + 47).toFixed(1),
+          width: (iw - 106).toFixed(1), height: "28", rx: "7",
+          fill: "rgba(6, 78, 59, 0.52)",
+          stroke: "rgba(52, 211, 153, 0.55)", "stroke-width": "1.0"
+        }));
+        ig.appendChild(svgEl("text", {
+          x: (tx + 12).toFixed(1), y: (iy + 65.5).toFixed(1),
+          fill: "#6EE7B7", "font-size": "13.8", "font-weight": "800",
+          class: "tabular"
+        }, "EPA +5.72  •  1.88s SNAP-TO-STRIP  •  #54 HIGHTOWER"));
+
+        layerCards.appendChild(ig);
+      }
+
+      // 3C. Frames 375..449: #97 A. BRANCH Headshot Glass Pill (FUMBLE RECOVERY • ATL 25)
+      if (b3.recovery_pill && b3.recovery_pill.alpha > 0.01) {
+        const rp = b3.recovery_pill;
+        const rAlpha = clamp01(rp.alpha);
+        const rx = rp.x;
+        const ry = rp.y;
+        const rw = rp.w;
+        const rh = rp.h;
+
+        const sock = closestBoxAnchor(rx, ry, rw, rh, rp.target_x, rp.target_y);
+        appendTaperedLeader(layerLeaders, sock.x, sock.y, rp.target_x, rp.target_y, "#34D399", rAlpha * 0.88);
+
+        const bg = svgEl("g", { opacity: rAlpha.toFixed(3) });
+        appendSmokedGlassChassis(bg, rx, ry, rw, rh, 14, "glass-ne", "rgba(52, 211, 153, 0.86)", "#10B981");
+        appendPlayerAvatar(bg, rx + 44, ry + rh * 0.5, 28.0, "alan_branch", "97", "NE", "#34D399");
+
+        const tx = rx + 86;
+        bg.appendChild(svgEl("text", {
+          x: tx.toFixed(1), y: (ry + 27).toFixed(1),
+          fill: "#FFFFFF", "font-size": "18.0", "font-weight": "800"
+        }, "#97 A. BRANCH"));
+
+        // NE BALL badge
+        const nbW = 84;
+        const nbX = rx + rw - nbW - 14;
+        bg.appendChild(svgEl("rect", {
+          x: nbX.toFixed(1), y: (ry + 11).toFixed(1),
+          width: nbW, height: "21", rx: "5.5",
+          fill: "rgba(16, 185, 129, 0.25)",
+          stroke: "#34D399", "stroke-width": "1.0"
+        }));
+        bg.appendChild(svgEl("text", {
+          x: (nbX + nbW * 0.5).toFixed(1), y: (ry + 25.2).toFixed(1),
+          "text-anchor": "middle",
+          fill: "#6EE7B7", "font-size": "11.5", "font-weight": "800"
+        }, "NE BALL"));
+
+        bg.appendChild(svgEl("text", {
+          x: tx.toFixed(1), y: (ry + 50).toFixed(1),
+          fill: "#FBBF24", "font-size": "15.0", "font-weight": "800",
+          "letter-spacing": "0.4"
+        }, "FUMBLE RECOVERY • ATL 25"));
+
+        bg.appendChild(svgEl("text", {
+          x: tx.toFixed(1), y: (ry + 68).toFixed(1),
+          fill: "#93C5FD", "font-size": "11.8", "font-weight": "700"
+        }, "1ST & 10 PATRIOTS  •  +24.6% WIN PROB"));
+
+        layerCards.appendChild(bg);
+      }
+    }
+
+    // =========================================================================
+    // CANVAS2D CHROME: TOP DIRECTOR PILL (y=24..72), SUBTITLES (y=894..948),
+    //                  SAFE BUFFER (y=950..974 ALPHA=0), SCOREBUG (y=975..1051)
+    // =========================================================================
+    function roundRectPath(c, x, y, w, h, r) {
+      const rad = Math.min(r, w * 0.5, h * 0.5);
+      c.beginPath();
+      c.moveTo(x + rad, y);
+      c.lineTo(x + w - rad, y);
+      c.quadraticCurveTo(x + w, y, x + w, y + rad);
+      c.lineTo(x + w, y + h - rad);
+      c.quadraticCurveTo(x + w, y + h, x + w - rad, y + h);
+      c.lineTo(x + rad, y + h);
+      c.quadraticCurveTo(x, y + h, x, y + h - rad);
+      c.lineTo(x, y + rad);
+      c.quadraticCurveTo(x, y, x + rad, y);
+      c.closePath();
+    }
+
+    function drawDirectorIcon(c, mode, cx, cy, t) {
+      c.save();
+      c.translate(cx, cy);
+      if (mode === "beat1") {
+        const pulse = 0.85 + 0.15 * Math.sin(t * 7.5);
+        c.strokeStyle = "#34D399";
+        c.lineWidth = 2.0;
+        const s = 9.0, b = 4.2;
+        c.beginPath();
+        c.moveTo(-s, -s + b); c.lineTo(-s, -s); c.lineTo(-s + b, -s);
+        c.moveTo(s - b, -s); c.lineTo(s, -s); c.lineTo(s, -s + b);
+        c.moveTo(s, s - b); c.lineTo(s, s); c.lineTo(s - b, s);
+        c.moveTo(-s + b, s); c.lineTo(-s, s); c.lineTo(-s, s - b);
+        c.stroke();
+        c.beginPath();
+        c.arc(0, 0, 4.4, 0, Math.PI * 2);
+        c.strokeStyle = "rgba(34, 211, 238, 0.90)";
+        c.lineWidth = 1.5;
+        c.stroke();
+        c.beginPath();
+        c.arc(0, 0, 2.2 * pulse, 0, Math.PI * 2);
+        c.fillStyle = "#22D3EE";
+        c.fill();
+      } else if (mode === "beat2") {
+        const rot = t * 1.8;
+        c.strokeStyle = "#38BDF8";
+        c.lineWidth = 1.8;
+        c.beginPath();
+        c.ellipse(0, 1, 10.0, 4.6, -0.22, 0, Math.PI * 2);
+        c.stroke();
+        c.beginPath();
+        c.ellipse(0, -1, 6.2, 9.0, 0.25, 0, Math.PI * 2);
+        c.strokeStyle = "rgba(45, 212, 191, 0.72)";
+        c.lineWidth = 1.4;
+        c.stroke();
+        c.beginPath();
+        c.arc(Math.cos(rot) * 9.0, Math.sin(rot) * 4.0, 2.2, 0, Math.PI * 2);
+        c.fillStyle = "#FBBF24";
+        c.fill();
+        c.beginPath();
+        c.arc(0, 0, 2.8, 0, Math.PI * 2);
+        c.fillStyle = "#38BDF8";
+        c.fill();
+      } else {
+        c.fillStyle = "#FBBF24";
+        c.strokeStyle = "#FEF08A";
+        c.lineWidth = 1.0;
+        c.beginPath();
+        c.moveTo(2.0, -10.0);
+        c.lineTo(-7.0, 1.2);
+        c.lineTo(-1.0, 1.2);
+        c.lineTo(-3.0, 10.0);
+        c.lineTo(7.0, -1.4);
+        c.lineTo(1.0, -1.4);
+        c.closePath();
+        c.fill();
+        c.stroke();
+      }
+      c.restore();
+    }
+
+    let prevClauseId = null;
+    let smoothPillX = 0;
+    let smoothPillW = 0;
+
+    window.resetHUDTracker = function() {
+      prevClauseId = null;
+      smoothPillX = 0;
+      smoothPillW = 0;
+    };
+
+    window.renderHUDFrame = function(state) {
+      const t = state.t;
+
+      // 1. Render 3-Beat Prime Vision Vector Glass SVG Layer
+      resetDynamicClips();
+      clearGroup(layerLeaders);
+      clearGroup(layerReticles);
+      clearGroup(layerCards);
+
+      renderBeat1(state.beat1, t);
+      renderBeat2(state.beat2, t);
+      renderBeat3(state.beat3, t);
+
+      // 2. Render Top Pill, Word-Synced Subtitles & Next-Gen Scorebug on Canvas2D
+      ctx.clearRect(0, 0, 1920, 1080);
+
+      // -----------------------------------------------------------------------
+      // 2A. TOP DIRECTOR PILL (Strictly y = 24..72, clipped y = 0..80)
+      // -----------------------------------------------------------------------
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(0, 0, 1920, 80);
+      ctx.clip();
+
+      const headerEnter = easeOutExpo(t / 0.50);
+      const topY = Math.round(lerp(-32, 24, headerEnter));
+      const headerH = 48; // y = 24..72!
+
+      const leftX = 64;
+      ctx.font = "700 17.5px Bahnschrift, 'Segoe UI', sans-serif";
+      const segA = "ACT V";
+      const dotSep = "  •  ";
+      const segB = "CH09";
+      const segC = "THE TURNING POINT";
+      const wA = ctx.measureText(segA).width;
+      const wDot = ctx.measureText(dotSep).width;
+      const wB = ctx.measureText(segB).width;
+      const wC = ctx.measureText(segC).width;
+      const leftW = Math.ceil(46 + wA + wDot + wB + wDot + wC + 26);
+
+      ctx.save();
+      ctx.shadowColor = "rgba(0, 0, 0, 0.48)";
+      ctx.shadowBlur = 4;
+      ctx.shadowOffsetY = 1;
+      roundRectPath(ctx, leftX, topY, leftW, headerH, 11);
+      const leftGrad = ctx.createLinearGradient(leftX, topY, leftX, topY + headerH);
+      leftGrad.addColorStop(0, "rgba(8, 20, 29, 0.93)");
+      leftGrad.addColorStop(1, "rgba(4, 10, 16, 0.96)");
+      ctx.fillStyle = leftGrad;
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      roundRectPath(ctx, leftX, topY, leftW, headerH, 11);
+      ctx.clip();
+      const stripeGrad = ctx.createLinearGradient(leftX, topY, leftX, topY + headerH);
+      stripeGrad.addColorStop(0, "#FDE68A");
+      stripeGrad.addColorStop(0.5, "#F59E0B");
+      stripeGrad.addColorStop(1, "#B45309");
+      ctx.fillStyle = stripeGrad;
+      ctx.fillRect(leftX, topY, 5.5, headerH);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
+      ctx.fillRect(leftX, topY, leftW, headerH * 0.45);
+      ctx.restore();
+
+      roundRectPath(ctx, leftX + 0.5, topY + 0.5, leftW - 1, headerH - 1, 11);
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.20)";
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      const tallyPulse = 0.65 + 0.35 * Math.sin(t * 5.2);
+      ctx.beginPath();
+      ctx.arc(leftX + 24, topY + 24, 4.3, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(16, 185, 129, ${tallyPulse.toFixed(3)})`;
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(leftX + 24, topY + 24, 7.8, 0, Math.PI * 2);
+      ctx.strokeStyle = `rgba(16, 185, 129, ${(0.32 * tallyPulse).toFixed(3)})`;
+      ctx.lineWidth = 1.2;
+      ctx.stroke();
+
+      ctx.font = "700 17.5px Bahnschrift, 'Segoe UI', sans-serif";
+      ctx.textBaseline = "middle";
+      let tx = leftX + 42;
+      const ty = topY + 24.5;
+      ctx.fillStyle = "#FBBF24";
+      ctx.fillText(segA, tx, ty); tx += wA;
+      ctx.fillStyle = "rgba(148, 163, 184, 0.72)";
+      ctx.fillText(dotSep, tx, ty); tx += wDot;
+      ctx.fillStyle = "#34D399";
+      ctx.fillText(segB, tx, ty); tx += wB;
+      ctx.fillStyle = "rgba(148, 163, 184, 0.72)";
+      ctx.fillText(dotSep, tx, ty); tx += wDot;
+      ctx.fillStyle = "#F8FAFC";
+      ctx.fillText(segC, tx, ty);
+
+      // Right V7.5 Prime Vision Director Mode Pill (y = 24..72)
+      const rightEdge = 1856;
+      const modeInfo = state.director_badge;
+      ctx.font = "700 17px Bahnschrift, 'Segoe UI', sans-serif";
+      const mainLabelW = ctx.measureText(modeInfo.label).width;
+      ctx.font = "700 13px Bahnschrift, 'Segoe UI', sans-serif";
+      const subTagW = ctx.measureText(modeInfo.sub_tag).width + 20;
+      const targetBadgeW = Math.ceil(52 + mainLabelW + 16 + subTagW + 18);
+
+      const transProg = easeOutExpo(modeInfo.transition_progress);
+      const badgeW = lerp(modeInfo.prev_width_hint || targetBadgeW, targetBadgeW, transProg);
+      const badgeX = rightEdge - badgeW;
+
+      ctx.save();
+      ctx.shadowColor = "rgba(0, 0, 0, 0.48)";
+      ctx.shadowBlur = 4;
+      ctx.shadowOffsetY = 1;
+      roundRectPath(ctx, badgeX, topY, badgeW, headerH, 11);
+      const bGrad = ctx.createLinearGradient(badgeX, topY, badgeX + badgeW, topY + headerH);
+      bGrad.addColorStop(0, modeInfo.bg_start);
+      bGrad.addColorStop(1, modeInfo.bg_end);
+      ctx.fillStyle = bGrad;
+      ctx.fill();
+      ctx.restore();
+
+      ctx.save();
+      roundRectPath(ctx, badgeX, topY, badgeW, headerH, 11);
+      ctx.clip();
+      ctx.fillStyle = "rgba(255, 255, 255, 0.06)";
+      ctx.fillRect(badgeX, topY, badgeW, headerH * 0.45);
+      if (modeInfo.transition_progress < 0.95) {
+        const sweepX = lerp(badgeX - 90, badgeX + badgeW + 90, easeOutExpo(modeInfo.transition_progress));
+        const swGrad = ctx.createLinearGradient(sweepX - 55, topY, sweepX + 55, topY + headerH);
+        swGrad.addColorStop(0, "rgba(255, 255, 255, 0)");
+        swGrad.addColorStop(0.5, "rgba(255, 255, 255, 0.24)");
+        swGrad.addColorStop(1, "rgba(255, 255, 255, 0)");
+        ctx.fillStyle = swGrad;
+        ctx.fillRect(sweepX - 60, topY, 120, headerH);
+      }
+      ctx.restore();
+
+      roundRectPath(ctx, badgeX + 0.5, topY + 0.5, badgeW - 1, headerH - 1, 11);
+      ctx.strokeStyle = modeInfo.border_color;
+      ctx.lineWidth = 1.45;
+      ctx.stroke();
+
+      const contentAlpha = clamp01(0.25 + 0.75 * easeOutExpo(modeInfo.transition_progress * 1.6));
+      ctx.save();
+      ctx.globalAlpha = contentAlpha;
+      drawDirectorIcon(ctx, modeInfo.icon_mode, badgeX + 26, topY + 24, t);
+
+      ctx.font = "700 17px Bahnschrift, 'Segoe UI', sans-serif";
+      ctx.textBaseline = "middle";
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillText(modeInfo.label, badgeX + 48, topY + 24.5);
+
+      const pillSubX = badgeX + badgeW - subTagW - 14;
+      roundRectPath(ctx, pillSubX, topY + 10.5, subTagW, 27, 7);
+      ctx.fillStyle = modeInfo.pill_bg;
+      ctx.fill();
+      roundRectPath(ctx, pillSubX + 0.5, topY + 11, subTagW - 1, 26, 7);
+      ctx.strokeStyle = modeInfo.pill_border;
+      ctx.lineWidth = 1.0;
+      ctx.stroke();
+
+      ctx.font = "700 13px Bahnschrift, 'Segoe UI', sans-serif";
+      ctx.fillStyle = modeInfo.pill_text_color;
+      ctx.textAlign = "center";
+      ctx.fillText(modeInfo.sub_tag, pillSubX + subTagW * 0.5, topY + 24.5);
+      ctx.textAlign = "left";
+      ctx.restore();
+      ctx.restore(); // End Top Pill Clip
+
+      // -----------------------------------------------------------------------
+      // 2B. WORD-SYNCED VIETNAMESE SUBTITLES (Strictly y = 894..948!)
+      //     Buffer y = 950..974 (>= 24px) remains 100% transparent (alpha == 0)
+      // -----------------------------------------------------------------------
+      if (state.subtitle && state.subtitle.visible && state.subtitle.alpha > 0.01) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, 894, 1920, 55); // Strictly y = 894..949! Never touches y >= 950!
+        ctx.clip();
+
+        const sub = state.subtitle;
+        ctx.globalAlpha = clamp01(sub.alpha);
+
+        const fontStr = "700 24.5px 'Segoe UI', Arial, sans-serif";
+        ctx.font = fontStr;
+        ctx.textBaseline = "alphabetic";
+
+        const spaceW = ctx.measureText(" ").width * 1.12;
+        const wordMetrics = [];
+        let totalTextW = 0;
+        for (let i = 0; i < sub.words.length; i++) {
+          const wStr = sub.words[i].word;
+          const ww = ctx.measureText(wStr).width;
+          wordMetrics.push({
+            word: wStr,
+            width: ww,
+            xRel: totalTextW,
+            state: sub.words[i].state,
+            is_gold: sub.words[i].is_gold
+          });
+          totalTextW += ww + (i < sub.words.length - 1 ? spaceW : 0);
+        }
+
+        const padX = 28;
+        const boxW = Math.ceil(totalTextW + padX * 2);
+        const boxH = 54; // 894 + 54 = 948!
+        const boxX = Math.round(960 - boxW * 0.5);
+        const safeBoxY = 894;
+
+        roundRectPath(ctx, boxX, safeBoxY, boxW, boxH, 11);
+        const subGrad = ctx.createLinearGradient(boxX, safeBoxY, boxX, safeBoxY + boxH);
+        subGrad.addColorStop(0, "rgba(6, 15, 24, 0.92)");
+        subGrad.addColorStop(1, "rgba(3, 8, 14, 0.96)");
+        ctx.fillStyle = subGrad;
+        ctx.fill();
+
+        roundRectPath(ctx, boxX + 0.5, safeBoxY + 0.5, boxW - 1, boxH - 1, 11);
+        ctx.strokeStyle = sub.is_climax ? "rgba(245, 158, 11, 0.58)" : "rgba(52, 211, 153, 0.42)";
+        ctx.lineWidth = 1.25;
+        ctx.stroke();
+
+        const textStartX = boxX + padX;
+        const activeIdx = sub.active_word_index;
+        if (activeIdx >= 0 && activeIdx < wordMetrics.length) {
+          const wm = wordMetrics[activeIdx];
+          const targetPX = textStartX + wm.xRel - 7;
+          const targetPW = wm.width + 14;
+
+          if (prevClauseId !== sub.clause_id || Math.abs(targetPX - smoothPillX) > 135) {
+            prevClauseId = sub.clause_id;
+            smoothPillX = targetPX;
+            smoothPillW = targetPW;
+          } else {
+            smoothPillX = lerp(smoothPillX, targetPX, 0.76);
+            smoothPillW = lerp(smoothPillW, targetPW, 0.76);
+          }
+
+          const pillY = safeBoxY + 7;
+          const pillH = 40;
+          roundRectPath(ctx, smoothPillX, pillY, smoothPillW, pillH, 8);
+          const pGrad = ctx.createLinearGradient(smoothPillX, pillY, smoothPillX, pillY + pillH);
+          if (wm.is_gold) {
+            pGrad.addColorStop(0, "#F59E0B");
+            pGrad.addColorStop(1, "#B45309");
+          } else {
+            pGrad.addColorStop(0, "#10B981");
+            pGrad.addColorStop(1, "#047857");
+          }
+          ctx.fillStyle = pGrad;
+          ctx.fill();
+
+          roundRectPath(ctx, smoothPillX + 0.5, pillY + 0.5, smoothPillW - 1, pillH - 1, 8);
+          ctx.strokeStyle = wm.is_gold ? "rgba(254, 240, 138, 0.78)" : "rgba(167, 243, 208, 0.68)";
+          ctx.lineWidth = 1.0;
+          ctx.stroke();
+        }
+
+        const baselineY = safeBoxY + 36;
+        ctx.font = fontStr;
+        for (let i = 0; i < wordMetrics.length; i++) {
+          const wm = wordMetrics[i];
+          const wx = textStartX + wm.xRel;
+          ctx.save();
+          ctx.shadowColor = "rgba(0, 0, 0, 0.74)";
+          ctx.shadowBlur = 3;
+          ctx.shadowOffsetY = 1;
+          ctx.fillStyle = wm.state === "active" ? "#FFFFFF" : (wm.state === "spoken" ? "#F8FAFC" : "rgba(203, 213, 225, 0.76)");
+          ctx.fillText(wm.word, wx, baselineY);
+          ctx.restore();
+        }
+        ctx.restore();
+      }
+
+      // -----------------------------------------------------------------------
+      // 2C. NEXT-GEN PRIME VISION SCOREBUG (Strictly y = 975..1051, x = 420..1500)
+      // -----------------------------------------------------------------------
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(418, 975, 1084, 77); // Strictly y = 975..1052!
+      ctx.clip();
+
+      const sbEnter = easeOutExpo(t / 0.48);
+      const sbX = 420;
+      const sbY = Math.round(lerp(1055, 975, sbEnter));
+      const sbW = 1080;
+      const sbH = 76; // 975 + 76 = 1051!
+      const sb = state.scorebug;
+
+      ctx.save();
+      roundRectPath(ctx, sbX, sbY, sbW, sbH, 12);
+      ctx.clip();
+
+      const baseGrad = ctx.createLinearGradient(sbX, sbY, sbX, sbY + sbH);
+      baseGrad.addColorStop(0, "#111D2E");
+      baseGrad.addColorStop(0.48, "#0A121F");
+      baseGrad.addColorStop(1, "#050911");
+      ctx.fillStyle = baseGrad;
+      ctx.fillRect(sbX, sbY, sbW, sbH);
+
+      // Zone 1: NE Patriots Plate (x = 420..596)
+      const neGrad = ctx.createLinearGradient(420, sbY, 596, sbY + sbH);
+      neGrad.addColorStop(0, "#002244");
+      neGrad.addColorStop(1, "#0B3162");
+      ctx.fillStyle = neGrad;
+      ctx.fillRect(420, sbY, 176, sbH);
+      ctx.fillStyle = "#C60C30";
+      ctx.fillRect(420, sbY, 6, sbH);
+      ctx.fillStyle = "rgba(2, 8, 18, 0.54)";
+      ctx.fillRect(528, sbY, 68, sbH);
+
+      ctx.font = "800 28px Bahnschrift, 'Segoe UI', sans-serif";
+      ctx.textBaseline = "alphabetic";
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillText("NE", 438, sbY + 37);
+      ctx.font = "700 10.5px Bahnschrift, 'Segoe UI', sans-serif";
+      ctx.fillStyle = "#93C5FD";
+      ctx.fillText("PATRIOTS", 438, sbY + 52);
+
+      for (let k = 0; k < 3; k++) {
+        roundRectPath(ctx, 438 + k * 21, sbY + 60, 16, 4, 2);
+        ctx.fillStyle = "#FBBF24";
+        ctx.fill();
+      }
+      if (sb.possession === "NE") {
+        ctx.beginPath();
+        ctx.arc(514, sbY + 28, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#34D399";
+        ctx.fill();
+      }
+      ctx.font = "800 39px Bahnschrift, 'Segoe UI', sans-serif";
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textAlign = "center";
+      ctx.fillText("12", 562, sbY + 51);
+      ctx.textAlign = "left";
+
+      // Zone 2: ATL Falcons Plate (x = 596..772)
+      const atlGrad = ctx.createLinearGradient(596, sbY, 772, sbY + sbH);
+      atlGrad.addColorStop(0, "#9B152C");
+      atlGrad.addColorStop(1, "#5E0A19");
+      ctx.fillStyle = atlGrad;
+      ctx.fillRect(596, sbY, 176, sbH);
+      ctx.fillStyle = "rgba(18, 2, 6, 0.52)";
+      ctx.fillRect(704, sbY, 68, sbH);
+
+      ctx.font = "800 28px Bahnschrift, 'Segoe UI', sans-serif";
+      ctx.fillStyle = "#FFFFFF";
+      ctx.fillText("ATL", 610, sbY + 37);
+      ctx.font = "700 10.5px Bahnschrift, 'Segoe UI', sans-serif";
+      ctx.fillStyle = "#FECDD3";
+      ctx.fillText("FALCONS", 610, sbY + 52);
+
+      for (let k = 0; k < 3; k++) {
+        roundRectPath(ctx, 610 + k * 21, sbY + 60, 16, 4, 2);
+        ctx.fillStyle = k < 2 ? "#FBBF24" : "rgba(255,255,255,0.22)";
+        ctx.fill();
+      }
+      if (sb.possession === "ATL") {
+        ctx.beginPath();
+        ctx.arc(690, sbY + 28, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#FBBF24";
+        ctx.fill();
+      }
+      ctx.font = "800 39px Bahnschrift, 'Segoe UI', sans-serif";
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textAlign = "center";
+      ctx.fillText("28", 738, sbY + 51);
+      ctx.textAlign = "left";
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+      ctx.fillRect(595.5, sbY, 1, sbH);
+      ctx.fillRect(772, sbY, 1.5, sbH);
+
+      // Zone 3: Clock & Situation (x = 773..1056)
+      roundRectPath(ctx, 788, sbY + 9, 52, 24, 5);
+      ctx.fillStyle = "rgba(245, 158, 11, 0.18)";
+      ctx.fill();
+      ctx.font = "700 15.5px Bahnschrift, 'Segoe UI', sans-serif";
+      ctx.fillStyle = "#FBBF24";
+      ctx.textAlign = "center";
+      ctx.fillText("4TH", 814, sbY + 26.5);
+
+      ctx.font = "800 24px Bahnschrift, 'Segoe UI', sans-serif";
+      ctx.fillStyle = "#FFFFFF";
+      ctx.textAlign = "left";
+      ctx.fillText(sb.clock_label || "8:31", 852, sbY + 28.5);
+
+      roundRectPath(ctx, 948, sbY + 9, 92, 24, 5);
+      ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+      ctx.fill();
+      ctx.font = "700 13px Bahnschrift, 'Segoe UI', sans-serif";
+      ctx.fillStyle = "#CBD5E1";
+      ctx.textAlign = "center";
+      ctx.fillText("SB LI • Q4", 994, sbY + 25.5);
+
+      roundRectPath(ctx, 788, sbY + 39, 252, 28, 6);
+      const sitGrad = ctx.createLinearGradient(788, sbY + 39, 1040, sbY + 67);
+      if (sb.is_recovery) {
+        sitGrad.addColorStop(0, "rgba(6, 95, 70, 0.58)");
+        sitGrad.addColorStop(1, "rgba(4, 47, 46, 0.68)");
+      } else if (sb.is_impact) {
+        sitGrad.addColorStop(0, "rgba(180, 83, 9, 0.48)");
+        sitGrad.addColorStop(1, "rgba(120, 53, 15, 0.52)");
+      } else {
+        sitGrad.addColorStop(0, "rgba(30, 41, 59, 0.86)");
+        sitGrad.addColorStop(1, "rgba(15, 23, 42, 0.92)");
+      }
+      ctx.fillStyle = sitGrad;
+      ctx.fill();
+      roundRectPath(ctx, 788.5, sbY + 39.5, 251, 27, 6);
+      ctx.strokeStyle = sb.is_recovery ? "rgba(52, 211, 153, 0.62)" : (sb.is_impact ? "rgba(251, 191, 36, 0.58)" : "rgba(255, 255, 255, 0.14)");
+      ctx.lineWidth = 1.0;
+      ctx.stroke();
+
+      ctx.font = "700 16.8px Bahnschrift, 'Segoe UI', sans-serif";
+      ctx.fillStyle = sb.is_recovery ? "#A7F3D0" : "#FDE68A";
+      ctx.textAlign = "center";
+      ctx.fillText(sb.situation_text || "3RD & 1  •  ATL 36", 914, sbY + 58.5);
+      ctx.textAlign = "left";
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.14)";
+      ctx.fillRect(1056, sbY, 1.5, sbH);
+
+      // Zone 4: Embedded Win-Probability Sparkline & Turnover Flare (x = 1058..1500)
+      const spX = 1072;
+      const spW = 414;
+      const chartTop = sbY + 34;
+      const chartBot = sbY + 68;
+      const chartH = chartBot - chartTop;
+
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
+      ctx.lineWidth = 1.0;
+      ctx.beginPath();
+      ctx.moveTo(spX, chartTop + chartH * 0.5);
+      ctx.lineTo(spX + spW, chartTop + chartH * 0.5);
+      ctx.moveTo(spX, chartBot);
+      ctx.lineTo(spX + spW, chartBot);
+      ctx.stroke();
+
+      if (!sb.is_impact) {
+        ctx.font = "700 12.5px Bahnschrift, 'Segoe UI', sans-serif";
+        ctx.fillStyle = "#94A3B8";
+        ctx.fillText("PRIME WIN PROBABILITY", spX, sbY + 23);
+
+        const wpBadgeW = 114;
+        const wpBadgeX = spX + spW - wpBadgeW;
+        roundRectPath(ctx, wpBadgeX, sbY + 6, wpBadgeW, 23, 6);
+        ctx.fillStyle = "rgba(153, 27, 27, 0.84)";
+        ctx.fill();
+        roundRectPath(ctx, wpBadgeX + 0.5, sbY + 6.5, wpBadgeW - 1, 22, 6);
+        ctx.strokeStyle = "rgba(248, 113, 113, 0.58)";
+        ctx.lineWidth = 1.0;
+        ctx.stroke();
+
+        ctx.font = "700 14.5px Bahnschrift, 'Segoe UI', sans-serif";
+        ctx.fillStyle = "#FEE2E2";
+        ctx.textAlign = "center";
+        ctx.fillText("ATL 99.6%", wpBadgeX + wpBadgeW * 0.5, sbY + 22.5);
+        ctx.textAlign = "left";
+      } else {
+        const popScale = springCurve(sb.impact_elapsed * 1.4, 8.5, 16.0);
+        const flareW = 228;
+        roundRectPath(ctx, spX, sbY + 5, flareW, 24, 6);
+        const flGrad = ctx.createLinearGradient(spX, sbY + 5, spX + flareW, sbY + 29);
+        flGrad.addColorStop(0, "#FDE047");
+        flGrad.addColorStop(0.5, "#F59E0B");
+        flGrad.addColorStop(1, "#D97706");
+        ctx.fillStyle = flGrad;
+        ctx.fill();
+
+        ctx.save();
+        ctx.translate(spX + 16, sbY + 17);
+        ctx.fillStyle = "#050E0B";
+        ctx.beginPath();
+        ctx.moveTo(1.5, -7.5);
+        ctx.lineTo(-5.5, 0.8);
+        ctx.lineTo(-0.8, 0.8);
+        ctx.lineTo(-2.2, 7.5);
+        ctx.lineTo(5.5, -1.0);
+        ctx.lineTo(0.8, -1.0);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
+
+        ctx.font = "800 14.2px Bahnschrift, 'Segoe UI', sans-serif";
+        ctx.fillStyle = "#050E0B";
+        ctx.textAlign = "center";
+        ctx.fillText("TURNOVER • STRIP-SACK!", spX + flareW * 0.5 + 7, sbY + 22);
+
+        const swW = 176;
+        const swX = spX + spW - swW;
+        roundRectPath(ctx, swX, sbY + 5, swW, 24, 6);
+        ctx.fillStyle = "rgba(6, 78, 59, 0.94)";
+        ctx.fill();
+        roundRectPath(ctx, swX + 0.5, sbY + 5.5, swW - 1, 23, 6);
+        ctx.strokeStyle = `rgba(52, 211, 153, ${clamp01(0.5 + 0.4 * popScale).toFixed(2)})`;
+        ctx.lineWidth = 1.2;
+        ctx.stroke();
+
+        ctx.font = "800 14px Bahnschrift, 'Segoe UI', sans-serif";
+        ctx.fillStyle = "#6EE7B7";
+        ctx.fillText(`+${sb.ne_swing_pct.toFixed(1)}% NE SWING`, swX + swW * 0.5, sbY + 22);
+        ctx.textAlign = "left";
+      }
+
+      const preEndX = spX + lerp(285, 315, clamp01(t / 11.2));
+      const y50 = chartTop + chartH * 0.78;
+      const y996 = chartTop + 4.5;
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.moveTo(spX, y50);
+      ctx.bezierCurveTo(spX + 75, y50 - 4, spX + 115, chartTop + 7, spX + 185, chartTop + 4.5);
+      ctx.lineTo(preEndX, y996);
+      ctx.save();
+      ctx.lineTo(preEndX, chartBot);
+      ctx.lineTo(spX, chartBot);
+      ctx.closePath();
+      const areaGrad = ctx.createLinearGradient(0, chartTop, 0, chartBot);
+      areaGrad.addColorStop(0, "rgba(239, 68, 68, 0.34)");
+      areaGrad.addColorStop(1, "rgba(239, 68, 68, 0.02)");
+      ctx.fillStyle = areaGrad;
+      ctx.fill();
+      ctx.restore();
+
+      ctx.beginPath();
+      ctx.moveTo(spX, y50);
+      ctx.bezierCurveTo(spX + 75, y50 - 4, spX + 115, chartTop + 7, spX + 185, chartTop + 4.5);
+      ctx.lineTo(preEndX, y996);
+      ctx.strokeStyle = "#F87171";
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+
+      if (!sb.is_impact) {
+        const pRad = 3.6 + 1.2 * Math.sin(t * 8.0);
+        ctx.beginPath();
+        ctx.arc(preEndX, y996, pRad, 0, Math.PI * 2);
+        ctx.fillStyle = "#FCA5A5";
+        ctx.fill();
+      } else {
+        const swProg = easeOutExpo(sb.impact_elapsed / 1.35);
+        const curSwingX = lerp(preEndX, spX + spW - 12, swProg);
+        const targetSwingY = chartTop + chartH * 0.72;
+        const curSwingY = lerp(y996, targetSwingY, swProg);
+
+        ctx.beginPath();
+        ctx.moveTo(preEndX, y996);
+        ctx.bezierCurveTo(
+          lerp(preEndX, curSwingX, 0.35), y996 + (curSwingY - y996) * 0.65,
+          lerp(preEndX, curSwingX, 0.70), curSwingY,
+          curSwingX, curSwingY
+        );
+        ctx.lineTo(curSwingX, chartBot);
+        ctx.lineTo(preEndX, chartBot);
+        ctx.closePath();
+        const neArea = ctx.createLinearGradient(0, chartTop, 0, chartBot);
+        neArea.addColorStop(0, "rgba(16, 185, 129, 0.48)");
+        neArea.addColorStop(1, "rgba(245, 158, 11, 0.08)");
+        ctx.fillStyle = neArea;
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(preEndX, y996);
+        ctx.bezierCurveTo(
+          lerp(preEndX, curSwingX, 0.35), y996 + (curSwingY - y996) * 0.65,
+          lerp(preEndX, curSwingX, 0.70), curSwingY,
+          curSwingX, curSwingY
+        );
+        const swingStroke = ctx.createLinearGradient(preEndX, y996, curSwingX, curSwingY);
+        swingStroke.addColorStop(0, "#FBBF24");
+        swingStroke.addColorStop(1, "#10B981");
+        ctx.strokeStyle = swingStroke;
+        ctx.lineWidth = 3.0;
+        ctx.stroke();
+
+        ctx.beginPath();
+        ctx.arc(preEndX, y996, 3.8, 0, Math.PI * 2);
+        ctx.fillStyle = "#FDE047";
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.arc(curSwingX, curSwingY, 4.5, 0, Math.PI * 2);
+        ctx.fillStyle = "#10B981";
+        ctx.fill();
+        ctx.beginPath();
+        ctx.arc(curSwingX, curSwingY, 8.5, 0, Math.PI * 2);
+        ctx.strokeStyle = "rgba(16, 185, 129, 0.45)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        if (swProg > 0.35) {
+          ctx.font = "700 12px Bahnschrift, 'Segoe UI', sans-serif";
+          ctx.fillStyle = "#FDE68A";
+          ctx.fillText("EPA +5.72", preEndX - 66, chartBot - 5);
+        }
+      }
+      ctx.restore();
+
+      ctx.fillStyle = "rgba(255, 255, 255, 0.08)";
+      ctx.fillRect(sbX, sbY, sbW, 3);
+
+      if (sb.flare_progress > 0 && sb.flare_progress < 1.0) {
+        const fx = lerp(sbX - 180, sbX + sbW + 180, easeOutExpo(sb.flare_progress));
+        const fGrad = ctx.createLinearGradient(fx - 120, sbY, fx + 120, sbY + sbH);
+        fGrad.addColorStop(0, "rgba(251, 191, 36, 0)");
+        fGrad.addColorStop(0.5, `rgba(253, 224, 71, ${(0.45 * (1 - sb.flare_progress)).toFixed(3)})`);
+        fGrad.addColorStop(1, "rgba(251, 191, 36, 0)");
+        ctx.fillStyle = fGrad;
+        ctx.fillRect(fx - 130, sbY, 260, sbH);
+      }
+
+      ctx.restore(); // Inner chassis clip
+
+      roundRectPath(ctx, sbX + 0.5, sbY + 0.5, sbW - 1, sbH - 1, 12);
+      ctx.strokeStyle = sb.is_impact ? "rgba(251, 191, 36, 0.68)" : "rgba(255, 255, 255, 0.22)";
+      ctx.lineWidth = 1.5;
+      ctx.stroke();
+
+      ctx.restore(); // Scorebug clip
+      return true;
+    };
+  </script>
+</body>
+</html>
